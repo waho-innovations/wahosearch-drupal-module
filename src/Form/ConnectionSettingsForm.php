@@ -188,6 +188,12 @@ final class ConnectionSettingsForm extends ConfigFormBase {
       '#max' => 100,
       '#required' => TRUE,
     ];
+    $form['behaviour']['site_address'] = [
+      '#type' => 'url',
+      '#title' => $this->t('Public address of this site'),
+      '#description' => $this->t('For example https://www.example.ca. Links sent to WahoSearch use this address, also when cron runs with another one (such as http instead of https). Leave empty to keep the address Drupal gives.'),
+      '#default_value' => $config->get('site_address'),
+    ];
 
     $form = parent::buildForm($form, $form_state);
     $form['actions']['submit']['#value'] = $this->t('Save and test connection');
@@ -201,6 +207,10 @@ final class ConnectionSettingsForm extends ConfigFormBase {
     $endpoint = trim((string) $form_state->getValue('endpoint'));
     if ($endpoint !== '' && ApiClient::validateEndpoint($endpoint) !== NULL) {
       $form_state->setErrorByName('endpoint', $this->t('The platform URL must use HTTPS. Plain HTTP is only allowed on local development hosts.'));
+    }
+    $address = rtrim(trim((string) $form_state->getValue('site_address')), '/');
+    if ($address !== '' && !preg_match('#^https?://[^/?\#\s]+$#i', $address)) {
+      $form_state->setErrorByName('site_address', $this->t('Enter only the address of the site, such as https://www.example.ca, without a path.'));
     }
     parent::validateForm($form, $form_state);
   }
@@ -219,6 +229,7 @@ final class ConnectionSettingsForm extends ConfigFormBase {
       ->set('log_retention_days', (int) $form_state->getValue('log_retention_days'))
       ->set('reconcile_days', (int) $form_state->getValue('reconcile_days'))
       ->set('pdf_max_mb', (int) $form_state->getValue('pdf_max_mb'))
+      ->set('site_address', rtrim(trim((string) $form_state->getValue('site_address')), '/'))
       ->save();
 
     $secret = (string) $form_state->getValue('secret');

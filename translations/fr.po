@@ -409,6 +409,15 @@ msgstr "Compare tout le contenu avec la plateforme et corrige les écarts. Saisi
 msgid "Largest PDF to send, in megabytes"
 msgstr "Taille maximale des PDF à envoyer, en mégaoctets"
 
+msgid "Public address of this site"
+msgstr "Adresse publique de ce site"
+
+msgid "For example https://www.example.ca. Links sent to WahoSearch use this address, also when cron runs with another one (such as http instead of https). Leave empty to keep the address Drupal gives."
+msgstr "Par exemple https://www.example.ca. Les liens envoyés à WahoSearch utilisent cette adresse, même lorsque cron s'exécute avec une autre (comme http au lieu de https). Laissez vide pour garder l'adresse donnée par Drupal."
+
+msgid "Enter only the address of the site, such as https://www.example.ca, without a path."
+msgstr "Saisissez uniquement l'adresse du site, comme https://www.example.ca, sans chemin."
+
 msgid "Documents held back by the platform"
 msgstr "Documents retenus par la plateforme"
 
