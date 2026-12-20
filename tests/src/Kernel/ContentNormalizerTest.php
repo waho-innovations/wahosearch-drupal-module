@@ -178,6 +178,32 @@ class ContentNormalizerTest extends ConnectorKernelTestBase {
   }
 
   /**
+   * An http link counts as https, and https-only hashes stay as before.
+   */
+  public function testHashIgnoresHttpOrHttps(): void {
+    $https = ['url' => 'https://www.example.ca/en/node/1', 'parent' => ['url' => 'https://www.example.ca/en']];
+    $http = ['url' => 'http://www.example.ca/en/node/1', 'parent' => ['url' => 'http://www.example.ca/en']];
+    $this->assertSame(ContentNormalizer::fingerprint($https), ContentNormalizer::fingerprint($http));
+    $this->assertSame(hash('sha256', json_encode($https, JSON_THROW_ON_ERROR)), ContentNormalizer::fingerprint($https));
+    $this->assertNotSame(ContentNormalizer::fingerprint($https), ContentNormalizer::fingerprint(['url' => 'https://www.example.ca/en/node/2'] + $https));
+  }
+
+  /**
+   * Links to this site use the site address; other hosts stay as they are.
+   */
+  public function testSiteAddressIsUsedInLinks(): void {
+    $node = $this->createArticle();
+    $id = 'node:' . $node->id() . ':en';
+    $this->assertStringStartsWith('http://localhost/', $this->documents($node)[$id]['url']);
+
+    $this->config('wahosearch_connector.settings')->set('site_address', 'https://localhost')->save();
+    $this->assertSame('https://localhost/node/' . $node->id(), $this->documents($node)[$id]['url']);
+
+    $this->config('wahosearch_connector.settings')->set('site_address', 'https://www.example.ca')->save();
+    $this->assertStringStartsWith('http://localhost/', $this->documents($node)[$id]['url']);
+  }
+
+  /**
    * Blocks of HTML do not glue words together.
    */
   public function testHtmlToText(): void {

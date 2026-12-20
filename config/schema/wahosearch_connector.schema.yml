@@ -29,6 +29,9 @@ wahosearch_connector.settings:
     pdf_max_mb:
       type: integer
       label: 'Largest PDF to send, in megabytes'
+    site_address:
+      type: string
+      label: 'Public address of this site used in the links sent to WahoSearch'
     include_paths:
       type: string
       label: 'Only index these URL paths'

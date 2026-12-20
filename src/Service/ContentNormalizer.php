@@ -226,7 +226,7 @@ class ContentNormalizer {
     }
     // The changed date stays out of the hash, so saving a node without
     // editing anything does not send it again.
-    $document['hash'] = hash('sha256', json_encode($document, JSON_THROW_ON_ERROR));
+    $document['hash'] = self::fingerprint($document);
     $document['changed'] = gmdate('c', (int) $node->getChangedTime());
     return $document;
   }
@@ -282,7 +282,7 @@ class ContentNormalizer {
           'bundle_label' => $parent['bundle_label'],
           'langcode' => $parent['langcode'],
           'title' => $title !== '' ? $title : pathinfo($file->getFilename(), PATHINFO_FILENAME),
-          'url' => $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri()),
+          'url' => $this->link($this->fileUrlGenerator->generateAbsoluteString($file->getFileUri())),
           'created' => gmdate('c', (int) $file->getCreatedTime()),
           'parent' => ['id' => $parent['id'], 'title' => $parent['title'], 'url' => $parent['url']],
           'file' => [
@@ -298,7 +298,7 @@ class ContentNormalizer {
         if (isset($parent['priority_section'])) {
           $document['priority_section'] = $parent['priority_section'];
         }
-        $document['hash'] = hash('sha256', json_encode($document, JSON_THROW_ON_ERROR));
+        $document['hash'] = self::fingerprint($document);
         $document['changed'] = gmdate('c', (int) $file->getChangedTime());
         $documents[$id] = $document;
       }
@@ -400,10 +400,38 @@ class ContentNormalizer {
    * Returns the absolute URL of a translation.
    */
   protected function nodeUrl(NodeInterface $node): string {
-    return Url::fromRoute('entity.node.canonical', ['node' => $node->id()], [
+    return $this->link(Url::fromRoute('entity.node.canonical', ['node' => $node->id()], [
       'absolute' => TRUE,
       'language' => $node->language(),
-    ])->toString();
+    ])->toString());
+  }
+
+  /**
+   * Puts the public site address in front of a link to this site.
+   *
+   * Cron can run with another address than visitors use (often http instead
+   * of https). With a site address set, links always use it. Only links on
+   * the same host name are changed.
+   */
+  protected function link(string $url): string {
+    $address = (string) $this->configFactory->get('wahosearch_connector.settings')->get('site_address');
+    if ($address === '' || !preg_match('#^(https?://[^/]+)(.*)$#is', $url, $parts)) {
+      return $url;
+    }
+    $sameHost = strcasecmp((string) parse_url($parts[1], PHP_URL_HOST), (string) parse_url($address, PHP_URL_HOST)) === 0;
+    return $sameHost ? rtrim($address, '/') . $parts[2] : $url;
+  }
+
+  /**
+   * Fingerprint of a document: a change sends it to WahoSearch again.
+   *
+   * An http link counts the same as its https form, so cron and visitors
+   * with different addresses do not send every page again. Documents with
+   * only https links keep the fingerprint of earlier versions.
+   */
+  public static function fingerprint(array $document): string {
+    $json = json_encode($document, JSON_THROW_ON_ERROR);
+    return hash('sha256', str_replace('"http:\\/\\/', '"https:\\/\\/', $json));
   }
 
   /**
@@ -515,7 +543,7 @@ class ContentNormalizer {
           return NULL;
         }
         $value = [
-          'url' => $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri()),
+          'url' => $this->link($this->fileUrlGenerator->generateAbsoluteString($file->getFileUri())),
           'filename' => $file->getFilename(),
           'mime' => $file->getMimeType(),
         ];

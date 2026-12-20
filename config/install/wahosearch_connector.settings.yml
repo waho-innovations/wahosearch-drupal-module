@@ -7,6 +7,7 @@ immediate: true
 log_retention_days: 30
 reconcile_days: 7
 pdf_max_mb: 25
+site_address: ''
 include_paths: ''
 exclude_paths: ''
 priority_sections: ''
