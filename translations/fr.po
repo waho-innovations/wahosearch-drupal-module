@@ -650,3 +650,51 @@ msgid "1 suggestion available."
 msgid_plural "@count suggestions available."
 msgstr[0] "1 suggestion disponible."
 msgstr[1] "@count suggestions disponibles."
+
+msgid "Search @site"
+msgstr "Rechercher dans @site"
+
+msgid "Find information, policies and guidance, or ask a question in your own words."
+msgstr "Trouvez de l’information, des politiques et des conseils, ou posez une question dans vos propres mots."
+
+msgid "Type of search"
+msgstr "Type de recherche"
+
+msgid "AI answers"
+msgstr "Réponses IA"
+
+msgid "Traditional search"
+msgstr "Recherche traditionnelle"
+
+msgid "AI answers are based on @site website content and include source references."
+msgstr "Les réponses IA sont fondées sur le contenu du site de @site et indiquent leurs sources."
+
+msgid "Try asking"
+msgstr "Essayez de demander"
+
+msgid "AI answer"
+msgstr "Réponse IA"
+
+msgid "Sources"
+msgstr "Sources"
+
+msgid "AI answers can be wrong. Check important details on the linked page."
+msgstr "Les réponses de l’IA peuvent contenir des erreurs. Vérifiez les détails importants sur la page liée."
+
+msgid "Powered by"
+msgstr "Propulsé par"
+
+msgid "AI-powered search"
+msgstr "Recherche propulsée par l’IA"
+
+msgid "Ask a question or search for a topic"
+msgstr "Posez une question ou cherchez un sujet"
+
+msgid "Writing the answer…"
+msgstr "Rédaction de la réponse…"
+
+msgid "No clear answer was found. These pages may help, and the results are below."
+msgstr "Aucune réponse claire n’a été trouvée. Ces pages pourraient vous aider, et les résultats sont ci-dessous."
+
+msgid "No AI answer for this search. See the results below."
+msgstr "Aucune réponse IA pour cette recherche. Consultez les résultats ci-dessous."

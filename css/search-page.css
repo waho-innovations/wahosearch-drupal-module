@@ -247,3 +247,255 @@
   background: var(--wahosearch-mark-bg);
   color: inherit;
 }
+
+/* The page header: title, the two views, the box and the "Try asking" questions. */
+.wahosearch-search {
+  --wahosearch-hero-bg: linear-gradient(180deg, #eef6fa 0%, #f7fbfd 100%);
+  --wahosearch-radius: 0.75rem;
+}
+
+.wahosearch-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  vertical-align: -0.15em;
+}
+
+.wahosearch-search__hero {
+  margin: 0 -1rem 1.5rem;
+  padding: 2.5rem 1rem 2rem;
+  border-radius: var(--wahosearch-radius);
+  background: var(--wahosearch-hero-bg);
+  text-align: center;
+}
+
+.wahosearch-search__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.15;
+}
+
+.wahosearch-search__intro {
+  margin: 0.75rem auto 1.5rem;
+  max-width: 40rem;
+  color: var(--wahosearch-muted);
+  font-size: 1.1rem;
+}
+
+.wahosearch-search__views {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-block-end: 1.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--wahosearch-border);
+  border-radius: 999px;
+  background: #fff;
+}
+
+@media (max-width: 30rem) {
+  .wahosearch-search__view {
+    padding-inline: 0.8rem;
+    font-size: 0.95rem;
+  }
+}
+
+.wahosearch-search__view {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wahosearch-search__view.is-active {
+  background: var(--wahosearch-accent);
+  color: #fff;
+}
+
+.wahosearch-search__view:not(.is-active):hover,
+.wahosearch-search__view:focus-visible {
+  text-decoration: underline;
+}
+
+/* The page box follows the page colour, which can come from the dashboard. */
+.wahosearch-search .wahosearch-box--page {
+  --wahosearch-accent: inherit;
+}
+
+.wahosearch-box--page {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: start;
+}
+
+.wahosearch-box--page label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wahosearch-box--page .wahosearch-box__field {
+  flex: 1 1 16rem;
+}
+
+.wahosearch-box--page input[type="search"] {
+  min-height: 3.25rem;
+  font-size: 1.05rem;
+}
+
+.wahosearch-box--page button {
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  background: var(--wahosearch-accent);
+  border-color: var(--wahosearch-accent);
+  color: #fff;
+}
+
+.wahosearch-search__note {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  color: var(--wahosearch-muted);
+  font-size: 0.9rem;
+}
+
+.wahosearch-search__questions {
+  margin-block-start: 1.75rem;
+}
+
+.wahosearch-search__questions-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 auto 1rem;
+  max-width: 32rem;
+  font-size: 1.1rem;
+}
+
+.wahosearch-search__questions-title::before,
+.wahosearch-search__questions-title::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--wahosearch-border);
+}
+
+.wahosearch-search__questions ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wahosearch-search__questions a {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--wahosearch-border);
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wahosearch-search__questions a::after {
+  content: " \203A";
+}
+
+.wahosearch-search__questions a:hover,
+.wahosearch-search__questions a:focus-visible {
+  border-color: var(--wahosearch-accent);
+  color: var(--wahosearch-accent);
+}
+
+/* The written answer above the results. */
+.wahosearch-answer {
+  margin-block-end: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--wahosearch-border);
+  border-inline-start: 4px solid var(--wahosearch-accent);
+  border-radius: var(--wahosearch-radius);
+  background: #fff;
+}
+
+.wahosearch-answer__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--wahosearch-accent);
+}
+
+.wahosearch-answer__status:empty {
+  display: none;
+}
+
+.wahosearch-answer.is-loading .wahosearch-answer__status::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-inline-start: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: wahosearch-spin 0.8s linear infinite;
+  vertical-align: -0.1em;
+}
+
+@keyframes wahosearch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wahosearch-answer.is-loading .wahosearch-answer__status::after {
+    animation: none;
+  }
+}
+
+.wahosearch-answer__cite {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-inline: 0.1em;
+  padding: 0 0.3em;
+  border-radius: 0.4em;
+  background: var(--wahosearch-badge-bg);
+  font-size: 0.8em;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.wahosearch-answer__sources h4 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.9rem;
+}
+
+.wahosearch-answer__sources ol {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.wahosearch-answer__hint,
+.wahosearch-search__powered {
+  color: var(--wahosearch-muted);
+  font-size: 0.85rem;
+}
+
+.wahosearch-search__powered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  margin-block-start: 2rem;
+}

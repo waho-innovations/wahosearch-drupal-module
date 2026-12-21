@@ -69,6 +69,53 @@ class SearchPageTest extends BrowserTestBase {
   }
 
   /**
+   * The page has the two views and asks the platform for a written answer.
+   */
+  public function testViews(): void {
+    $this->config('system.site')->set('name', 'CCAC')->save();
+    $this->answer([
+      'results' => [
+        [
+          'id' => 'node:5:en',
+          'type' => 'page',
+          'title' => 'Frogs',
+          'url' => 'https://www.example.ca/frogs',
+          'snippet' => 'Frogs.',
+        ],
+      ],
+      'has_more' => TRUE,
+    ]);
+    $session = $this->assertSession();
+
+    $this->drupalGet('/search');
+    $session->pageTextContains('Search CCAC');
+    $session->elementAttributeContains('css', '[data-wahosearch-page]', 'data-wahosearch-config', 'https://platform.example/widget/site-1/config?lang=en');
+    $session->elementExists('css', '[data-wahosearch-questions][hidden]');
+    $session->elementNotExists('css', '[data-wahosearch-answer]');
+    $session->elementAttributeContains('css', '.wahosearch-search__view.is-active', 'aria-current', 'page');
+    $session->elementTextContains('css', '.wahosearch-search__view.is-active', 'AI answers');
+
+    $this->drupalGet('/search', ['query' => ['q' => 'frogs']]);
+    $session->elementAttributeContains('css', '[data-wahosearch-answer]', 'data-wahosearch-answer', 'https://platform.example/widget/site-1/chat');
+    $session->elementAttributeContains('css', '[data-wahosearch-answer]', 'data-wahosearch-question', 'frogs');
+    $session->elementNotExists('css', '[data-wahosearch-questions]');
+    $session->linkExists('Frogs');
+    $session->responseNotContains(self::SECRET);
+
+    $this->clickLink('Traditional search');
+    $session->elementTextContains('css', '.wahosearch-search__view.is-active', 'Traditional search');
+    $session->elementNotExists('css', '[data-wahosearch-answer]');
+    $session->linkExists('Frogs');
+    $session->hiddenFieldValueEquals('view', 'search');
+    $this->clickLink('More results');
+    $this->assertStringContainsString('view=search', $this->getUrl());
+    $session->elementNotExists('css', '[data-wahosearch-answer]');
+
+    $this->clickLink('AI answers');
+    $session->elementExists('css', '[data-wahosearch-answer]');
+  }
+
+  /**
    * Results are rendered with the module templates, safely.
    */
   public function testResults(): void {

@@ -23,6 +23,9 @@
 #}
 <form method="get" action="{{ action }}" class="wahosearch-filters" aria-label="{{ 'Refine results'|t }}">
   <input type="hidden" name="q" value="{{ query }}">
+  {% if view == 'search' %}
+    <input type="hidden" name="view" value="search">
+  {% endif %}
 
   <div class="wahosearch-filters__field">
     <label for="wahosearch-filter-mode">{{ 'Search type'|t }}</label>

@@ -179,6 +179,19 @@ region. Your theme, menus and language switcher stay in control.
 
 How the search page works:
 
+- It has two views. **AI answers** (the default) writes a short answer above
+  the results, with numbered links to its sources, while the results load as
+  usual. **Traditional search** shows the results only. Visitors switch with
+  the two buttons under the title.
+- The written answer and the "Try asking" questions come from the platform's
+  public widget addresses, like the chatbot: they use public content only, and
+  only on this website's address as set in the WahoSearch dashboard. Each
+  written answer counts as a chat conversation of the plan. Without
+  JavaScript, the page shows the results only.
+- The "Try asking" questions are written per website and language in the
+  WahoSearch dashboard (Websites, then the website, then Look). With none,
+  that part is hidden.
+
 - The search is sent by this server, signed with the secret. The secret never
   reaches the browser, and the page works without JavaScript.
 - The language of the page decides the language of the results: the English

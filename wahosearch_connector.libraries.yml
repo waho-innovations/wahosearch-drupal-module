@@ -31,3 +31,10 @@ search_suggest:
     - core/drupal.announce
     - core/drupal.debounce
     - core/once
+
+search_answer:
+  js:
+    js/search-answer.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
