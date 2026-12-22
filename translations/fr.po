@@ -853,3 +853,6 @@ msgid "1 more result loaded."
 msgid_plural "@count more results loaded."
 msgstr[0] "1 autre résultat chargé."
 msgstr[1] "@count autres résultats chargés."
+
+msgid "Click the box to pick a ready colour or any other colour."
+msgstr "Cliquez sur la case pour choisir une couleur proposée ou toute autre couleur."
