@@ -483,4 +483,56 @@ class SearchPageTest extends BrowserTestBase {
     $this->assertSame('full', $this->config('wahosearch_connector.settings')->get('search_width'));
   }
 
+
+  /**
+   * Files of hidden content types have no link to their page; Office files say Download.
+   */
+  public function testDocumentResults(): void {
+    $this->drupalCreateContentType(['type' => 'document_search', 'name' => 'Document search']);
+    $this->drupalCreateContentType(['type' => 'news', 'name' => 'News']);
+    $holder = $this->drupalCreateNode(['type' => 'document_search', 'title' => 'holder.xlsx']);
+    $news = $this->drupalCreateNode(['type' => 'news', 'title' => 'Annual news']);
+    $this->config('wahosearch_connector.settings')
+      ->set('bundles', [
+        'document_search' => ['enabled' => TRUE, 'include_private' => FALSE, 'include_pdfs' => TRUE, 'hide' => TRUE],
+        'news' => ['enabled' => TRUE, 'include_private' => FALSE, 'include_pdfs' => TRUE],
+      ])
+      ->save();
+    $this->answer([
+      'results' => [
+        [
+          'id' => 'node:' . $holder->id() . ':en:file:1',
+          'type' => 'file',
+          'title' => 'Statistics 2023',
+          'url' => 'https://www.example.ca/files/stats.xlsx',
+          'snippet' => 'Numbers.',
+          'parent' => ['id' => 'node:' . $holder->id() . ':en', 'title' => 'holder.xlsx', 'url' => 'https://www.example.ca/node/' . $holder->id()],
+        ],
+        [
+          'id' => 'node:' . $news->id() . ':en:file:2',
+          'type' => 'file',
+          'title' => 'Annual report',
+          'url' => 'https://www.example.ca/files/report.pdf',
+          'snippet' => 'Report.',
+          'parent' => ['id' => 'node:' . $news->id() . ':en', 'title' => 'Annual news', 'url' => 'https://www.example.ca/node/' . $news->id()],
+        ],
+      ],
+    ]);
+
+    $this->drupalGet('/search', ['query' => ['q' => 'numbers']]);
+    $session = $this->assertSession();
+    $session->linkExists('Statistics 2023');
+    $session->linkNotExists('holder.xlsx');
+    $session->linkExists('Annual news');
+    $items = $this->getSession()->getPage()->findAll('css', '.wahosearch-search__item');
+    $this->assertCount(2, $items);
+    $this->assertStringContainsString('Download', $items[0]->getText());
+    $this->assertStringNotContainsString('Download', $items[1]->getText());
+
+    // On the Free plan nothing is hidden, so the page link stays.
+    \Drupal::state()->set(SyncManager::STATE_PLAN, ['plan' => 'free', 'search_page' => 'drupal', 'time' => time()]);
+    $this->drupalGet('/search', ['query' => ['q' => 'numbers']]);
+    $session->linkExists('holder.xlsx');
+  }
+
 }

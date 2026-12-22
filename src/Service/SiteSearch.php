@@ -82,6 +82,11 @@ class SiteSearch {
   ) {}
 
   /**
+   * File extensions that browsers download instead of showing.
+   */
+  public const DOWNLOADED = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'csv', 'zip'];
+
+  /**
    * The form of the platform's reference for clicks on results.
    */
   public const CLICK_REF = '/^[sc]\d{1,18}\.[a-f0-9]{24}$/';
@@ -332,11 +337,13 @@ class SiteSearch {
     $parent = NULL;
     if (is_array($item['parent'] ?? NULL) && ($parentUrl = $this->safeUrl($item['parent']['url'] ?? NULL))) {
       $parent = [
+        'id' => is_string($item['parent']['id'] ?? NULL) ? $item['parent']['id'] : '',
         'title' => is_string($item['parent']['title'] ?? NULL) ? $item['parent']['title'] : $parentUrl,
         'url' => $parentUrl,
       ];
     }
     $path = (string) parse_url($url, PHP_URL_PATH);
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     $snippet = is_string($item['snippet'] ?? NULL) ? $item['snippet'] : '';
     return [
       'id' => is_string($item['id'] ?? NULL) ? $item['id'] : '',
@@ -348,7 +355,9 @@ class SiteSearch {
       'heading' => array_values(array_filter((array) ($item['heading'] ?? []), 'is_string')),
       'content_type' => is_string($item['content_type'] ?? NULL) ? $item['content_type'] : '',
       'tags' => array_values(array_filter((array) ($item['tags'] ?? []), 'is_string')),
-      'extension' => strtolower(pathinfo($path, PATHINFO_EXTENSION)),
+      'extension' => $extension,
+      // Browsers show PDFs but download Word, Excel and PowerPoint files.
+      'download' => ($item['type'] ?? '') === 'file' && in_array($extension, self::DOWNLOADED, TRUE),
       'parent' => $parent,
     ];
   }

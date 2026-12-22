@@ -856,3 +856,6 @@ msgstr[1] "@count autres résultats chargés."
 
 msgid "Click the box to pick a ready colour or any other colour."
 msgstr "Cliquez sur la case pour choisir une couleur proposée ou toute autre couleur."
+
+msgid "Download"
+msgstr "Télécharger"

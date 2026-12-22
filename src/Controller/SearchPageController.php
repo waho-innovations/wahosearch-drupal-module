@@ -13,6 +13,7 @@ use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\wahosearch_connector\Exception\ApiException;
 use Drupal\wahosearch_connector\Service\ApiClient;
+use Drupal\wahosearch_connector\Service\ContentSelection;
 use Drupal\wahosearch_connector\Service\SiteSearch;
 use Drupal\wahosearch_connector\Service\WidgetEmbed;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -54,6 +55,7 @@ final class SearchPageController extends ControllerBase {
     private readonly KillSwitch $pageCacheKillSwitch,
     private readonly FloodInterface $flood,
     private readonly ApiClient $apiClient,
+    private readonly ContentSelection $selection,
   ) {}
 
   /**
@@ -66,6 +68,7 @@ final class SearchPageController extends ControllerBase {
       $container->get('page_cache_kill_switch'),
       $container->get('flood'),
       $container->get('wahosearch_connector.api_client'),
+      $container->get('wahosearch_connector.content_selection'),
     );
   }
 
@@ -141,7 +144,12 @@ final class SearchPageController extends ControllerBase {
       $build['#click_url'] = Url::fromRoute('wahosearch_connector.click')->toString();
       $build['#attached']['library'][] = 'wahosearch_connector/search_click';
     }
+    $hiddenParents = $this->hiddenParents($outcome['results']);
     foreach ($outcome['results'] as $result) {
+      // A page kept out of the results only holds its file: no link to it.
+      if (isset($result['parent']['id']) && isset($hiddenParents[$result['parent']['id']])) {
+        $result['parent'] = NULL;
+      }
       // Escaped by SiteSearch::highlight(); only <mark> is added.
       $result['snippet_html'] = Markup::create($result['snippet_html']);
       $build['#results'][] = [
@@ -309,6 +317,32 @@ final class SearchPageController extends ControllerBase {
         'tags' => ['config:wahosearch_connector.settings'],
       ],
     ];
+  }
+
+  /**
+   * Returns the parent IDs, such as node:12:en, whose content type is hidden.
+   *
+   * @return array<string, true>
+   *   Keyed by parent ID.
+   */
+  private function hiddenParents(array $results): array {
+    $ids = [];
+    foreach ($results as $result) {
+      if (preg_match('/^node:(\d+):/', (string) ($result['parent']['id'] ?? ''), $match)) {
+        $ids[$result['parent']['id']] = (int) $match[1];
+      }
+    }
+    if (!$ids) {
+      return [];
+    }
+    $nodes = $this->entityTypeManager()->getStorage('node')->loadMultiple(array_unique($ids));
+    $hidden = [];
+    foreach ($ids as $parentId => $nid) {
+      if (isset($nodes[$nid]) && $this->selection->hidesPages($nodes[$nid]->bundle())) {
+        $hidden[$parentId] = TRUE;
+      }
+    }
+    return $hidden;
   }
 
   /**

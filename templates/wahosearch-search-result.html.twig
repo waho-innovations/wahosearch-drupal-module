@@ -17,7 +17,10 @@
  * - result.content_type: the content type label, such as "News".
  * - result.tags: tag names.
  * - result.extension: the file extension, such as "pdf", for files.
+ * - result.download: TRUE for files browsers download instead of showing,
+ *   such as Word, Excel and PowerPoint files.
  * - result.parent: for files, the page the file belongs to (title and url).
+ *   Empty when that page's content type is hidden from search results.
  * - result.position: the place of the result in the whole list, from 1. Keep
  *   data-wahosearch-position on the link so clicks count in the reports.
  */
@@ -27,6 +30,9 @@
     <a href="{{ result.url }}" data-wahosearch-position="{{ result.position }}">{{ result.title }}</a>
     {% if result.type == 'file' and result.extension %}
       <span class="wahosearch-result__badge">{{ result.extension|upper }}</span>
+    {% endif %}
+    {% if result.download %}
+      <span class="wahosearch-result__download"><svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ 'Download'|t }}</span>
     {% endif %}
   </h3>
   {% if result.heading is not empty %}
