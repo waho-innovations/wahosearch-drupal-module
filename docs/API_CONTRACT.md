@@ -205,7 +205,12 @@ frame instead.
 
 `GET connector/ping` also returns `plan`, `search_page` (`drupal` or
 `hosted`), which the module keeps to choose the page, and `office_files`
-(whether the plan searches Word, Excel and PowerPoint files). The module shows `message` to visitors for `rate_limited`,
+(whether the plan searches Word, Excel and PowerPoint files). For the plan
+box on the Connection page it also returns `usage` (`searches`,
+`conversations`, `documents` and `websites`, each `{"used": 120, "limit":
+5000}`, a `null` limit meaning unlimited), `period_end` (`YYYY-MM-DD`),
+`results` (results per page), `dashboard_url` and `upgrade_url`. All are
+optional; the module shows what it gets. The module shows `message` to visitors for `rate_limited`,
 `search_limit_reached`, `search_busy` and `empty_query`, and a general message
 for anything else.
 

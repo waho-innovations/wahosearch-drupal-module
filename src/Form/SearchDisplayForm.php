@@ -134,6 +134,62 @@ final class SearchDisplayForm extends ConfigFormBase {
         '#disabled' => !$paid,
       ];
     }
+    $visibleDrupal = [
+      'visible' => [
+        ':input[name="search_page"]' => ['checked' => TRUE],
+        ':input[name="search_mode"]' => ['value' => 'drupal'],
+      ],
+    ];
+    $form['look'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Look of the search page'),
+      '#open' => TRUE,
+      '#states' => $visibleDrupal,
+    ];
+    $form['look']['search_width'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Width'),
+      '#options' => [
+        'normal' => $this->t('Normal (about 770 pixels, easy to read)'),
+        'wide' => $this->t('Wide (about 1150 pixels)'),
+        'full' => $this->t('Full width of the content area'),
+      ],
+      '#default_value' => $this->embed->pageLook()['width'],
+    ];
+    $form['look']['search_class'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Extra CSS classes'),
+      '#description' => $this->t('Added to the search page wrapper, separated by spaces, for styles in your theme. Example: container my-search'),
+      '#default_value' => $config->get('search_class') ?? '',
+      '#maxlength' => 255,
+    ];
+    $colors = $config->get('search_colors') ?? [];
+    $own = array_filter(is_array($colors) ? $colors : []);
+    $form['look']['own_colors'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Use my own colours'),
+      '#description' => $this->t('When off, the page follows your theme and the colour chosen in the WahoSearch dashboard.'),
+      '#default_value' => (bool) $own,
+    ];
+    $labels = [
+      'button' => $this->t('Button colour'),
+      'button_text' => $this->t('Button text colour'),
+      'link' => $this->t('Link colour'),
+      'text' => $this->t('Text colour'),
+    ];
+    $fallback = ['button' => '#1d4ed8', 'button_text' => '#ffffff', 'link' => '#1d4ed8', 'text' => '#1f2937'];
+    $form['look']['colors'] = [
+      '#type' => 'container',
+      '#tree' => TRUE,
+      '#states' => ['visible' => [':input[name="own_colors"]' => ['checked' => TRUE]]],
+    ];
+    foreach ($labels as $key => $label) {
+      $form['look']['colors'][$key] = [
+        '#type' => 'color',
+        '#title' => $label,
+        '#default_value' => $own[$key] ?? $fallback[$key],
+      ];
+    }
     $form['chatbot'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Show the chatbot on public pages'),
@@ -146,6 +202,9 @@ final class SearchDisplayForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
+    if (preg_match('/[^A-Za-z0-9_\- ]/', (string) $form_state->getValue('search_class'))) {
+      $form_state->setErrorByName('search_class', $this->t('Use only letters, numbers, - and _ in class names, separated by spaces.'));
+    }
     foreach (array_keys($this->languages->getLanguages()) as $langcode) {
       $key = 'address_' . $langcode;
       $address = trim((string) $form_state->getValue($key));
@@ -175,6 +234,9 @@ final class SearchDisplayForm extends ConfigFormBase {
       ->set('search_filters', (bool) $form_state->getValue('search_filters'))
       ->set('search_suggestions', (bool) $form_state->getValue('search_suggestions'))
       ->set('chatbot', (bool) $form_state->getValue('chatbot'))
+      ->set('search_width', in_array($form_state->getValue('search_width'), WidgetEmbed::WIDTHS, TRUE) ? $form_state->getValue('search_width') : 'normal')
+      ->set('search_class', trim((string) $form_state->getValue('search_class')))
+      ->set('search_colors', $this->chosenColors($form_state))
       ->save();
     // Custom page addresses come with the paid plans.
     $paid = $this->embed->planAllowsDrupalPage();
@@ -182,6 +244,20 @@ final class SearchDisplayForm extends ConfigFormBase {
       $this->saveAlias($langcode, $paid ? trim((string) $form_state->getValue('address_' . $langcode)) : '');
     }
     parent::submitForm($form, $form_state);
+  }
+
+  /**
+   * Returns the colours to save: all four when "Use my own colours" is on.
+   */
+  private function chosenColors(FormStateInterface $form_state): array {
+    $own = (bool) $form_state->getValue('own_colors');
+    $values = $form_state->getValue('colors');
+    $colors = [];
+    foreach (WidgetEmbed::COLORS as $key) {
+      $value = is_array($values) ? (string) ($values[$key] ?? '') : '';
+      $colors[$key] = $own && preg_match('/^#[0-9a-f]{6}$/i', $value) ? strtolower($value) : '';
+    }
+    return $colors;
   }
 
   /**

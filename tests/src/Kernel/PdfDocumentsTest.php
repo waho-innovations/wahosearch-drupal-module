@@ -6,6 +6,7 @@ namespace Drupal\Tests\wahosearch_connector\Kernel;
 
 use Drupal\wahosearch_connector\Exception\ApiException;
 use Drupal\wahosearch_connector\Service\ItemTracker;
+use Drupal\wahosearch_connector\Service\SyncManager;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -341,6 +342,29 @@ class PdfDocumentsTest extends ConnectorKernelTestBase {
     $page = $documents['node:' . $withoutPdf->id() . ':en'];
     $this->assertSame('Année 2022', $page['title'], 'Broken accents are repaired.');
     $this->assertStringContainsString('Date de révision : Août 2022', json_encode($page['fields']['body']['values'], JSON_UNESCAPED_UNICODE));
+  }
+
+
+  /**
+   * A content type hidden from results sends its files but not its pages.
+   */
+  public function testHiddenPagesKeepTheirFiles(): void {
+    $this->config('wahosearch_connector.settings')
+      ->set('bundles', ['article' => ['enabled' => TRUE, 'include_private' => FALSE, 'include_pdfs' => TRUE, 'hide' => TRUE]])
+      ->save();
+    $file = $this->createFile('protocol.pdf');
+    $node = $this->articleWith([$file]);
+    $this->drainQueue();
+
+    $pageId = 'node:' . $node->id() . ':en';
+    $documents = $this->sentDocuments();
+    $this->assertArrayNotHasKey($pageId, $documents);
+    $this->assertArrayHasKey($pageId . ':file:' . $file->id(), $documents);
+    $this->assertSame($pageId, $documents[$pageId . ':file:' . $file->id()]['parent']['id']);
+
+    // On the Free plan the setting does nothing: the page is sent again.
+    \Drupal::state()->set(SyncManager::STATE_PLAN, ['plan' => 'free', 'search_page' => 'hosted', 'time' => time()]);
+    $this->assertArrayHasKey($pageId, $this->container->get('wahosearch_connector.normalizer')->buildDocuments($node));
   }
 
 }

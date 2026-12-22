@@ -102,7 +102,10 @@ class ContentNormalizer {
       if ($pdfs && $fallback) {
         $document = $this->normalize($translation, $accounts, $fallback);
       }
-      $documents[$document['id']] = $document;
+      // A content type kept out of the results sends only its files.
+      if (!$this->selection->hidesPages($node->bundle())) {
+        $documents[$document['id']] = $document;
+      }
       $documents += $pdfs;
     }
     return $documents;

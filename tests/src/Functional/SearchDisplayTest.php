@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\wahosearch_connector\Functional;
 
 use Drupal\wahosearch_connector\Service\ApiClient;
+use Drupal\wahosearch_connector\Service\SyncManager;
 use Drupal\node\Entity\Node;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\RoleInterface;
@@ -166,6 +167,59 @@ class SearchDisplayTest extends BrowserTestBase {
     $this->drupalGet(self::BASE . '/logs');
     $this->assertSession()->pageTextContains('Secret key replaced.');
     $this->assertSession()->pageTextContains('Connection test failed');
+  }
+
+
+  /**
+   * The connection page shows the plan, what it includes, quota and links.
+   */
+  public function testPlanBox(): void {
+    $this->drupalGet(self::BASE);
+    $this->assertSession()->pageTextNotContains('Your plan');
+
+    \Drupal::state()->set(SyncManager::STATE_PLAN, [
+      'plan' => 'starter',
+      'search_page' => 'drupal',
+      'time' => time(),
+    ] + SyncManager::planDetails([
+      'usage' => [
+        'searches' => ['used' => 120, 'limit' => 5000],
+        'conversations' => ['used' => 7, 'limit' => 1000],
+        'documents' => ['used' => 1165, 'limit' => 5000],
+        'websites' => ['used' => 1, 'limit' => 1],
+        'bad' => ['used' => 'x'],
+      ],
+      'period_end' => '2027-01-21',
+      'results' => 10,
+      'office_files' => FALSE,
+      'dashboard_url' => 'https://maple.wahosearch.app/dashboard',
+      'upgrade_url' => 'https://maple.wahosearch.app/usage',
+      'evil_url' => 'javascript:alert(1)',
+    ]));
+    $this->drupalGet(self::BASE);
+    $session = $this->assertSession();
+    $session->pageTextContains('Your plan: Starter');
+    $session->pageTextContains('AI searches a month: 5000');
+    $session->pageTextContains('More button that loads results without reloading the page');
+    $session->pageTextContains('Content types kept out of search results');
+    $session->pageTextContains('start again after 2027-01-21');
+    $session->elementTextContains('css', '.wahosearch-plan table', '4880');
+    $session->elementTextContains('css', '.wahosearch-plan table', '3835');
+    $session->linkByHrefExists('https://maple.wahosearch.app/usage');
+    $session->linkByHrefExists('https://maple.wahosearch.app/dashboard');
+    $session->linkExists('Contact our sales team to upgrade');
+    $session->linkExists('Open the WahoSearch dashboard');
+
+    // The Free plan cannot hide content types.
+    \Drupal::state()->set(SyncManager::STATE_PLAN, ['plan' => 'free', 'search_page' => 'hosted', 'time' => time()]);
+    $this->drupalGet(self::BASE . '/content-types');
+    $session->elementAttributeExists('css', 'input[name="bundles[article][hide]"]', 'disabled');
+    $session->pageTextContains('Hiding content types comes with the Starter, Pro and Enterprise plans.');
+
+    \Drupal::state()->set(SyncManager::STATE_PLAN, ['plan' => 'pro', 'search_page' => 'drupal', 'time' => time()]);
+    $this->drupalGet(self::BASE . '/content-types');
+    $this->submitForm(['bundles[article][enabled]' => TRUE, 'bundles[article][include_pdfs]' => TRUE, 'bundles[article][hide]' => TRUE], 'Save content types');
+    $this->assertTrue($this->config('wahosearch_connector.settings')->get('bundles.article.hide'));
   }
 
 }

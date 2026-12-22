@@ -58,6 +58,56 @@ class WidgetEmbed {
   }
 
   /**
+   * Widths the search page can have.
+   */
+  public const WIDTHS = ['normal', 'wide', 'full'];
+
+  /**
+   * Colours of the search page an administrator can choose.
+   */
+  public const COLORS = ['button', 'button_text', 'link', 'text'];
+
+  /**
+   * Returns the width, extra classes and colours of the search page.
+   *
+   * @return array{width: string, classes: string[], colors: array<string, string>}
+   *   The width (normal, wide or full), safe class names, and the chosen
+   *   colours as #rrggbb, keyed by button, button_text, link and text. A
+   *   colour left empty follows the theme and the dashboard.
+   */
+  public function pageLook(): array {
+    $config = $this->configFactory->get('wahosearch_connector.settings');
+    $width = $config->get('search_width');
+    $classes = [];
+    foreach (preg_split('/\s+/', (string) $config->get('search_class'), -1, PREG_SPLIT_NO_EMPTY) as $class) {
+      $classes[] = Html::getClass($class);
+    }
+    $colors = [];
+    foreach (self::COLORS as $key) {
+      $value = (string) ($config->get('search_colors.' . $key) ?? '');
+      if (preg_match('/^#[0-9a-f]{6}$/i', $value)) {
+        $colors[$key] = strtolower($value);
+      }
+    }
+    return [
+      'width' => in_array($width, self::WIDTHS, TRUE) ? $width : 'normal',
+      'classes' => array_values(array_unique(array_filter($classes))),
+      'colors' => $colors,
+    ];
+  }
+
+  /**
+   * Whether the plan is a paid one (Starter, Pro or Enterprise).
+   *
+   * Until the platform has said which plan the site is on, it counts as paid,
+   * like the search page inside Drupal.
+   */
+  public function isPaidPlan(): bool {
+    $plan = $this->state->get(SyncManager::STATE_PLAN);
+    return !is_array($plan) || ($plan['plan'] ?? '') !== 'free';
+  }
+
+  /**
    * Whether results come from the page hosted by the platform, in a frame.
    */
   public function isHostedMode(): bool {

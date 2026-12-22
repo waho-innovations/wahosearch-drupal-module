@@ -106,9 +106,19 @@ final class SearchPageController extends ControllerBase {
       // only, and only for this website's address.
       '#config_url' => $this->embed->widgetUrl('config', ['lang' => $language]),
       '#answer_url' => $this->view === 'ai' && $query !== '' ? $this->embed->widgetUrl('chat') : NULL,
-      '#attached' => ['library' => ['wahosearch_connector/search_page', 'wahosearch_connector/search_answer']],
+      '#attached' => [
+        'library' => [
+          'wahosearch_connector/search_page',
+          'wahosearch_connector/search_answer',
+          'wahosearch_connector/search_more',
+        ],
+      ],
       '#cache' => ['max-age' => 0],
     ];
+    $look = $this->embed->pageLook();
+    $build['#width'] = $look['width'];
+    $build['#classes'] = $look['classes'];
+    $build['#colors'] = $look['colors'];
     if ($query === '') {
       return $build;
     }

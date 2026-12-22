@@ -33,10 +33,17 @@ Go to Configuration > Search and metadata > WahoSearch Connector.
 
 1. Connection: enter the platform URL, site ID and secret, then click Save and
    test connection. The page shows the connection status and the last
-   successful synchronization.
+   successful synchronization. Once connected, it also shows your plan: what
+   it includes, the quota used and left this month (asked again from the
+   platform when older than ten minutes), a button to contact the sales team
+   to upgrade and a link to the WahoSearch dashboard.
 2. Content types: tick what should be indexed. Anything not ticked is not sent.
    Tick Include files to index the PDF, Word, Excel and PowerPoint files
-   attached to that content type.
+   attached to that content type. Tick Hide from search results (Starter, Pro
+   and Enterprise plans) for content types whose pages only hold a document:
+   the pages stay out of search results and chat answers, their files stay
+   searchable. Tick Include files too. The pages already indexed are removed
+   on the next sync of that content type.
 3. Choose the fields for each content type and their names in the index.
    Paragraphs fields are offered too: the text of their paragraphs, also
    nested ones, is sent as page content in the language of each translation.
@@ -172,6 +179,11 @@ On the Search display tab:
 - Suggest searches while visitors type (on by default): a list under the box
   with earlier searches on this site that found something, and titles of pages
   the visitor may see.
+- Look of the search page (search inside Drupal only): the width (normal,
+  wide or the full content area), extra CSS classes for the page wrapper, and
+  your own colours for buttons, button text, links and text. Without your own
+  colours the page follows the theme and the colour chosen in the WahoSearch
+  dashboard.
 - Show the chatbot on public pages.
 
 The WahoSearch box block sends visitors to the search page and can go in any
@@ -209,6 +221,13 @@ How the search page works:
 - When smart search cannot answer (the plan's monthly smart searches are used
   up, or the AI service is busy or down), the platform searches the exact words
   instead, and the page says so above the results. Search never stops.
+- The round **More** button at the end loads the next results under the
+  others without reloading the page, announces how many were added to screen
+  readers and moves the focus to the first new result. Without JavaScript it is
+  a normal link to the next page.
+- In the written answer, each source number such as **2** is a link to that
+  source, and the Sources list under the answer shows the same numbers. A PDF
+  source opens at its page, and the list says which page.
 - Words of the question are marked in the passage under each title, ignoring
   capitals and accents ("etude" marks "Études").
 - Filters: the content types and topics offered are the ones in your own
@@ -233,7 +252,8 @@ How the search page works:
 The page uses three Twig templates from the module's `templates` folder:
 
 - `wahosearch-search-page.html.twig`: the box, the messages, the result list
-  and the links to more results.
+  and the More button. Keep `data-wahosearch-more-list` on the result list and
+  `data-wahosearch-more` on the More link, or More reloads the page.
 - `wahosearch-search-filters.html.twig`: the filter and sort bar.
 - `wahosearch-search-result.html.twig`: one result (title, file type, section,
   passage with the matching words marked, content type, and for files the page
@@ -244,7 +264,9 @@ The page uses three Twig templates from the module's `templates` folder:
 To change them, copy either file into your theme's `templates` folder, edit the
 copy and clear the cache. Each template lists the variables it receives. The
 styles in `css/search-page.css` are kept light, and its colours are CSS custom
-properties (`--wahosearch-accent` and others) that a theme can override. To
+properties (`--wahosearch-accent`, `--wahosearch-button`,
+`--wahosearch-button-text`, `--wahosearch-link` and others) that a theme can
+override. To
 replace the styles completely, add this to your theme's `.info.yml`:
 
     libraries-override:

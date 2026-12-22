@@ -164,6 +164,9 @@ function wahosearch_connector_theme(): array {
         'next_url' => NULL,
         'click_ref' => NULL,
         'click_url' => NULL,
+        'width' => 'normal',
+        'classes' => [],
+        'colors' => [],
       ],
     ],
     'wahosearch_search_filters' => [

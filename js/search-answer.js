@@ -110,6 +110,7 @@
         link.className = 'wahosearch-answer__cite';
         link.textContent = cite[1];
         link.title = source.title;
+        link.setAttribute('aria-label', Drupal.t('Source @number: @title', { '@number': cite[1], '@title': source.title }));
         paragraph.appendChild(link);
       }
       else {
@@ -130,11 +131,22 @@
         return;
       }
       seen[url] = true;
+      // The same number as in the answer, so [2] in the text matches 2 here.
+      const number = document.createElement('span');
+      number.className = 'wahosearch-answer__cite';
+      number.setAttribute('aria-hidden', 'true');
+      number.textContent = page.n;
       const link = document.createElement('a');
       link.href = url;
       link.textContent = page.title || url;
+      // A PDF source opens at its page; say which, so two passages of one file differ.
+      const pdfPage = /#page=(\d+)/.exec(url);
+      if (pdfPage) {
+        link.textContent += ', ' + Drupal.t('page @number', { '@number': pdfPage[1] });
+      }
       const item = document.createElement('li');
       item.value = page.n;
+      item.appendChild(number);
       item.appendChild(link);
       list.appendChild(item);
     });

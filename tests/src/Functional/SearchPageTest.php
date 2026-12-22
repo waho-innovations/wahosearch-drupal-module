@@ -107,7 +107,7 @@ class SearchPageTest extends BrowserTestBase {
     $session->elementNotExists('css', '[data-wahosearch-answer]');
     $session->linkExists('Frogs');
     $session->hiddenFieldValueEquals('view', 'search');
-    $this->clickLink('More results');
+    $this->click('a[data-wahosearch-more]');
     $this->assertStringContainsString('view=search', $this->getUrl());
     $session->elementNotExists('css', '[data-wahosearch-answer]');
 
@@ -153,13 +153,13 @@ class SearchPageTest extends BrowserTestBase {
     $session->responseNotContains('javascript:alert');
     $session->responseNotContains(self::SECRET);
     $session->fieldValueEquals('q', 'mice housing');
-    $session->linkExists('More results');
+    $session->elementExists('css', 'a[data-wahosearch-more]');
     $session->linkNotExists('Previous');
     $this->assertSame([['query' => 'mice housing', 'langcode' => 'en', 'roles' => [], 'page' => 1, 'facets' => TRUE]], $this->requests());
     $session->responseContains('<mark>Mice</mark> should be housed &lt;script&gt;');
     $session->responseContains('New <mark>housing</mark> rules.');
 
-    $this->clickLink('More results');
+    $this->click('a[data-wahosearch-more]');
     $session->linkExists('Previous');
     $this->assertSame(2, $this->requests()[1]['page']);
   }
@@ -183,7 +183,7 @@ class SearchPageTest extends BrowserTestBase {
 
     // The next page has no reference of its own and keeps the first one.
     $this->answer(['has_more' => FALSE, 'per_page' => 10, 'results' => [['id' => 'node:6:en', 'type' => 'page', 'title' => 'Older news', 'url' => 'https://www.example.ca/news/older']]]);
-    $this->clickLink('More results');
+    $this->click('a[data-wahosearch-more]');
     $session->elementAttributeContains('css', 'ol[data-wahosearch-click]', 'data-wahosearch-click', 's42.0123456789abcdef01234567');
     $session->elementAttributeContains('css', '.wahosearch-result__title a', 'data-wahosearch-position', '11');
 
@@ -233,7 +233,7 @@ class SearchPageTest extends BrowserTestBase {
     $session->fieldValueEquals('mode', 'basic');
 
     // The next page keeps the choices.
-    $this->clickLink('More results');
+    $this->click('a[data-wahosearch-more]');
     $request = $this->requests()[2];
     $this->assertSame([2, 'file', '2024', 'newest', 'basic'], [$request['page'], $request['type'], $request['tag'], $request['sort'], $request['mode']]);
     $session->optionExists('content_type', 'Guideline (42)');
@@ -428,6 +428,59 @@ class SearchPageTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(404);
     $this->drupalGet('/search');
     $this->assertSession()->statusCodeEquals(404);
+  }
+
+
+  /**
+   * Width, extra classes, colours and the More button that needs no reload.
+   */
+  public function testLookAndMore(): void {
+    $this->answer([
+      'results' => [
+        ['id' => 'node:5:en', 'type' => 'page', 'title' => 'Frogs', 'url' => 'https://www.example.ca/frogs', 'snippet' => 'Frogs.'],
+      ],
+      'has_more' => TRUE,
+    ]);
+    $session = $this->assertSession();
+
+    $this->drupalGet('/search', ['query' => ['q' => 'frogs']]);
+    $session->elementExists('css', '.wahosearch-search.wahosearch-search--width-normal');
+    $this->assertNull($session->elementExists('css', '[data-wahosearch-page]')->getAttribute('style'), 'No colours unless chosen.');
+    $more = $session->elementExists('css', 'a[data-wahosearch-more]');
+    $this->assertStringContainsString('page=2', $more->getAttribute('href'));
+    $session->elementExists('css', 'ol[data-wahosearch-more-list]');
+    $session->responseContains('search-more.js');
+
+    $this->drupalLogin($this->drupalCreateUser(['administer wahosearch connector', 'access content']));
+    $this->drupalGet('/admin/config/search/wahosearch-connector/search-display');
+    $this->submitForm(['search_class' => 'bad<class'], 'Save configuration');
+    $session->pageTextContains('Use only letters, numbers');
+    $this->submitForm([
+      'search_width' => 'wide',
+      'search_class' => 'container my-search',
+      'own_colors' => TRUE,
+      'colors[button]' => '#AA0000',
+      'colors[button_text]' => '#ffffff',
+      'colors[link]' => '#0000aa',
+      'colors[text]' => '#111111',
+    ], 'Save configuration');
+    $this->assertSame(['button' => '#aa0000', 'button_text' => '#ffffff', 'link' => '#0000aa', 'text' => '#111111'], $this->config('wahosearch_connector.settings')->get('search_colors'));
+    $this->drupalLogout();
+
+    $this->drupalGet('/search', ['query' => ['q' => 'frogs']]);
+    $page = $session->elementExists('css', '.wahosearch-search.wahosearch-search--width-wide.container.my-search');
+    $style = $page->getAttribute('style');
+    $this->assertStringContainsString('--wahosearch-button: #aa0000;', $style);
+    $this->assertStringContainsString('--wahosearch-button-text: #ffffff;', $style);
+    $this->assertStringContainsString('--wahosearch-link: #0000aa;', $style);
+    $this->assertStringContainsString('color: #111111', $style);
+
+    // Turning own colours off clears them.
+    $this->drupalLogin($this->drupalCreateUser(['administer wahosearch connector', 'access content']));
+    $this->drupalGet('/admin/config/search/wahosearch-connector/search-display');
+    $this->submitForm(['own_colors' => FALSE, 'search_width' => 'full'], 'Save configuration');
+    $this->assertSame('', $this->config('wahosearch_connector.settings')->get('search_colors.button'));
+    $this->assertSame('full', $this->config('wahosearch_connector.settings')->get('search_width'));
   }
 
 }
