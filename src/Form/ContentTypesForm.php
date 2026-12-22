@@ -65,6 +65,7 @@ final class ContentTypesForm extends FormBase {
         $this->t('Index'),
         $this->t('Include restricted content'),
         $this->t('Include files'),
+        $this->t('Hide from search results'),
         $this->t('Published items'),
         $this->t('Indexed documents'),
         $this->t('Fields'),
@@ -72,6 +73,8 @@ final class ContentTypesForm extends FormBase {
       '#empty' => $this->t('This site has no content types yet.'),
     ];
 
+    $plan = $this->syncManager->getPlan();
+    $paid = $plan === NULL || $plan['plan'] !== 'free';
     foreach ($this->selection->getAllBundles() as $bundle => $label) {
       $published = (int) $this->entityTypeManager->getStorage('node')->getQuery()
         ->accessCheck(FALSE)
@@ -99,6 +102,13 @@ final class ContentTypesForm extends FormBase {
         '#title_display' => 'invisible',
         '#default_value' => !empty($settings[$bundle]['include_pdfs']),
       ];
+      $form['bundles'][$bundle]['hide'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Hide @type pages from search results, keep their files searchable', ['@type' => $label]),
+        '#title_display' => 'invisible',
+        '#default_value' => !empty($settings[$bundle]['hide']),
+        '#disabled' => !$paid,
+      ];
       $form['bundles'][$bundle]['published'] = ['#plain_text' => (string) $published];
       $form['bundles'][$bundle]['indexed'] = ['#plain_text' => (string) $this->tracker->countIndexedForBundle($bundle)];
       $form['bundles'][$bundle]['fields'] = Link::fromTextAndUrl(
@@ -108,7 +118,9 @@ final class ContentTypesForm extends FormBase {
     }
 
     $form['help'] = [
-      '#markup' => '<p>' . $this->t('Restricted content is content that anonymous visitors cannot open. When it is included, the roles allowed to view it are sent with it.') . '</p>',
+      '#markup' => '<p>' . $this->t('Restricted content is content that anonymous visitors cannot open. When it is included, the roles allowed to view it are sent with it.') . '</p>'
+      . '<p>' . $this->t('Hide from search results: the pages of the content type are not shown in search results or chat answers, but their files are. Use it for pages that only hold a document. Tick Include files as well.') . '</p>'
+      . ($paid ? '' : '<p>' . $this->t('Hiding content types comes with the Starter, Pro and Enterprise plans.') . '</p>'),
     ];
     $form['confirm_removal'] = [
       '#type' => 'checkbox',
@@ -162,8 +174,12 @@ final class ContentTypesForm extends FormBase {
       $pdfs = (bool) $row['include_pdfs'];
       $hadPdfs = !empty($before[$bundle]['include_pdfs']);
 
-      $after[$bundle] = ['enabled' => $enabled, 'include_private' => $private, 'include_pdfs' => $pdfs] + ($before[$bundle] ?? []);
-      if ($enabled && (!$wasEnabled || $hadPrivate !== $private || $hadPdfs !== $pdfs)) {
+      // The Free plan keeps the setting as it was.
+      $hide = array_key_exists('hide', $row) && empty($form['bundles'][$bundle]['hide']['#disabled']) ? (bool) $row['hide'] : !empty($before[$bundle]['hide']);
+      $hadHide = !empty($before[$bundle]['hide']);
+
+      $after[$bundle] = ['enabled' => $enabled, 'include_private' => $private, 'include_pdfs' => $pdfs, 'hide' => $hide] + ($before[$bundle] ?? []);
+      if ($enabled && (!$wasEnabled || $hadPrivate !== $private || $hadPdfs !== $pdfs || $hadHide !== $hide)) {
         $changed[] = $bundle;
       }
       elseif (!$enabled && $wasEnabled) {

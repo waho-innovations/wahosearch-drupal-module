@@ -12,6 +12,7 @@ use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Path\PathMatcherInterface;
+use Drupal\Core\State\StateInterface;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
 
@@ -59,6 +60,7 @@ class ContentSelection {
     protected TimeInterface $time,
     protected PathMatcherInterface $pathMatcher,
     protected AliasManagerInterface $aliasManager,
+    protected ?StateInterface $state = NULL,
   ) {}
 
   /**
@@ -102,6 +104,21 @@ class ContentSelection {
    */
   public function includesPrivate(string $bundle): bool {
     return !empty($this->getBundleSettings()[$bundle]['include_private']);
+  }
+
+  /**
+   * Whether the pages of a content type are kept out of search results.
+   *
+   * Their files (PDF, Word and so on) are still sent, so a page that only
+   * holds a document leaves just the document in the results. This comes
+   * with the paid plans; on the Free plan the pages are sent as usual.
+   */
+  public function hidesPages(string $bundle): bool {
+    if (empty($this->getBundleSettings()[$bundle]['hide'])) {
+      return FALSE;
+    }
+    $plan = $this->state?->get(SyncManager::STATE_PLAN);
+    return !is_array($plan) || ($plan['plan'] ?? '') !== 'free';
   }
 
   /**

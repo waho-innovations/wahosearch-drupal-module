@@ -29,10 +29,20 @@
  * - click_ref, click_url: the reference of this search and the address that
  *   receives clicks on results, for the reports. Keep the data-wahosearch-click
  *   attributes on the result list so clicks are counted.
+ * - width: "normal", "wide" or "full", chosen in the module settings.
+ * - classes: extra class names from the module settings.
+ * - colors: the colours chosen in the module settings, as #rrggbb, keyed by
+ *   button, button_text, link and text. Empty when the theme decides.
+ *
+ * The "More" link loads the next results into the list without reloading the
+ * page (js/search-more.js). Keep the data-wahosearch-more attributes on it and
+ * on the result list.
  */
 #}
+{% set wrapper_classes = ['wahosearch-search', 'wahosearch-search--' ~ view, 'wahosearch-search--width-' ~ width]|merge(classes) %}
+{% set style %}{% for name, value in colors %}--wahosearch-{{ name|replace({'_': '-'}) }}: {{ value }};{% endfor %}{% if colors.text %} color: {{ colors.text }};{% endif %}{% endset %}
 {% set sparkle %}<svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z"/><path fill="currentColor" d="M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>{% endset %}
-<div class="wahosearch-search wahosearch-search--{{ view }}" lang="{{ langcode }}" data-wahosearch-page data-wahosearch-lang="{{ langcode }}"{% if config_url %} data-wahosearch-config="{{ config_url }}"{% endif %}>
+<div class="{{ wrapper_classes|join(' ') }}"{% if colors %} style="{{ style|trim }}"{% endif %} lang="{{ langcode }}" data-wahosearch-page data-wahosearch-lang="{{ langcode }}"{% if config_url %} data-wahosearch-config="{{ config_url }}"{% endif %}>
   <header class="wahosearch-search__hero">
     <h2 class="wahosearch-search__title">{{ 'Search @site'|t({'@site': site_name}) }}</h2>
     <p class="wahosearch-search__intro">{{ 'Find information, policies and guidance, or ask a question in your own words.'|t }}</p>
@@ -89,7 +99,7 @@
   </div>
 
   {% if results is not empty %}
-    <ol class="wahosearch-search__results"{% if click_ref %} data-wahosearch-click="{{ click_ref }}" data-wahosearch-click-url="{{ click_url }}"{% endif %}>
+    <ol class="wahosearch-search__results" data-wahosearch-more-list{% if click_ref %} data-wahosearch-click="{{ click_ref }}" data-wahosearch-click-url="{{ click_url }}"{% endif %}>
       {% for result in results %}
         <li class="wahosearch-search__item">{{ result }}</li>
       {% endfor %}
@@ -99,10 +109,10 @@
   {% if previous_url or next_url %}
     <nav class="wahosearch-search__pager" aria-label="{{ 'More results'|t }}">
       {% if previous_url %}
-        <a href="{{ previous_url }}" rel="prev">{{ 'Previous'|t }}</a>
+        <a href="{{ previous_url }}" rel="prev" class="wahosearch-search__previous">{{ 'Previous'|t }}</a>
       {% endif %}
       {% if next_url %}
-        <a href="{{ next_url }}" rel="next">{{ 'More results'|t }}</a>
+        <a href="{{ next_url }}" rel="next" class="wahosearch-search__more" data-wahosearch-more aria-label="{{ 'More results'|t }}">{{ 'More'|t }}<svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       {% endif %}
     </nav>
   {% endif %}

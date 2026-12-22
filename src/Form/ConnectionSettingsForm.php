@@ -11,6 +11,7 @@ use Drupal\wahosearch_connector\Service\SyncManager;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -90,6 +91,8 @@ final class ConnectionSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Last successful synchronization'),
       '#markup' => $lastSuccess ? $this->dateFormatter->format($lastSuccess, 'short') : $this->t('Never'),
     ];
+
+    $form['plan'] = $this->planBox();
 
     $form['connection'] = [
       '#type' => 'fieldset',
@@ -250,6 +253,125 @@ final class ConnectionSettingsForm extends ConfigFormBase {
     catch (ApiException $e) {
       $this->messenger()->addError($this->t('The settings were saved, but the connection failed: @reason', ['@reason' => $e->getMessage()]));
     }
+  }
+
+  /**
+   * The plan box: the plan, what it includes, the quota left and links.
+   *
+   * Once the site has connected, the quota is asked from the platform again
+   * when it is older than ten minutes.
+   */
+  private function planBox(): array {
+    if ($this->syncManager->getPlan() !== NULL) {
+      $this->syncManager->refreshPlanIfDue(SyncManager::PLAN_BOX_INTERVAL);
+    }
+    $plan = $this->syncManager->getPlan();
+    if ($plan === NULL) {
+      return [];
+    }
+    $names = [
+      'free' => $this->t('Free'),
+      'starter' => $this->t('Starter'),
+      'pro' => $this->t('Pro'),
+      'enterprise' => $this->t('Enterprise'),
+    ];
+    $name = $plan['plan'];
+    $usage = $plan['usage'] ?? [];
+    $paid = $name !== 'free';
+    $number = fn (?int $value): string => $value === NULL ? (string) $this->t('Unlimited') : (string) $value;
+
+    $box = [
+      '#type' => 'details',
+      '#title' => $this->t('Your plan: @plan', ['@plan' => $names[$name] ?? ucfirst($name)]),
+      '#open' => TRUE,
+      '#attributes' => ['class' => ['wahosearch-plan']],
+    ];
+
+    // What the plan includes, from the limits the platform sent.
+    $included = [];
+    $limits = [
+      'websites' => fn ($n) => $this->t('Websites: @n', ['@n' => $n]),
+      'documents' => fn ($n) => $this->t('Pages and files in search: @n', ['@n' => $n]),
+      'searches' => fn ($n) => $this->t('AI searches a month: @n', ['@n' => $n]),
+      'conversations' => fn ($n) => $this->t('Chatbot conversations a month: @n', ['@n' => $n]),
+    ];
+    foreach ($limits as $key => $text) {
+      if (array_key_exists($key, $usage)) {
+        $included[] = $text($number($usage[$key]['limit']));
+      }
+    }
+    if (isset($plan['results'])) {
+      $included[] = $this->t('Results per page: @n', ['@n' => $plan['results']]);
+    }
+    $included[] = ($plan['search_page'] ?? 'hosted') === 'drupal'
+      ? $this->t('Search page inside your Drupal theme, with a More button that loads results without reloading the page')
+      : $this->t('Search page hosted by WahoSearch, shown in a frame');
+    if ($paid) {
+      $included[] = $this->t('Content types kept out of search results while their files stay searchable');
+    }
+    if (!empty($plan['office_files'])) {
+      $included[] = $this->t('Word, Excel and PowerPoint files');
+    }
+    $box['included'] = [
+      '#theme' => 'item_list',
+      '#title' => $this->t('Included'),
+      '#items' => $included,
+    ];
+
+    // The quota left this month.
+    $rows = [];
+    $labels = [
+      'searches' => $this->t('AI searches'),
+      'conversations' => $this->t('Chatbot conversations'),
+      'documents' => $this->t('Pages and files'),
+      'websites' => $this->t('Websites'),
+    ];
+    foreach ($labels as $key => $label) {
+      if (!isset($usage[$key])) {
+        continue;
+      }
+      $limit = $usage[$key]['limit'];
+      $rows[] = [
+        $label,
+        (string) $usage[$key]['used'],
+        $number($limit),
+        $limit === NULL ? (string) $this->t('Unlimited') : (string) max(0, $limit - $usage[$key]['used']),
+      ];
+    }
+    if ($rows) {
+      $box['quota'] = [
+        '#type' => 'table',
+        '#caption' => isset($plan['period_end'])
+          ? $this->t('Quota left. Searches and conversations start again after @date.', ['@date' => $plan['period_end']])
+          : $this->t('Quota left'),
+        '#header' => [$this->t('Item'), $this->t('Used'), $this->t('Plan'), $this->t('Left')],
+        '#rows' => $rows,
+      ];
+    }
+    if (isset($plan['time'])) {
+      $box['checked'] = [
+        '#markup' => '<p>' . $this->t('Checked @date.', ['@date' => $this->dateFormatter->format((int) $plan['time'], 'short')]) . '</p>',
+      ];
+    }
+
+    $box['links'] = ['#type' => 'actions'];
+    if (isset($plan['upgrade_url'])) {
+      $box['links']['upgrade'] = [
+        '#type' => 'link',
+        '#title' => $name === 'enterprise' ? $this->t('Contact our sales team') : $this->t('Contact our sales team to upgrade'),
+        '#url' => Url::fromUri($plan['upgrade_url']),
+        '#attributes' => ['class' => ['button', 'button--primary'], 'target' => '_blank', 'rel' => 'noopener'],
+      ];
+    }
+    if (isset($plan['dashboard_url'])) {
+      $box['links']['dashboard'] = [
+        '#type' => 'link',
+        '#title' => $this->t('Open the WahoSearch dashboard'),
+        '#url' => Url::fromUri($plan['dashboard_url']),
+        '#attributes' => ['class' => ['button'], 'target' => '_blank', 'rel' => 'noopener'],
+      ];
+    }
+    return $box;
   }
 
 }

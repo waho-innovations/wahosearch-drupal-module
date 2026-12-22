@@ -698,3 +698,158 @@ msgstr "Aucune réponse claire n’a été trouvée. Ces pages pourraient vous a
 
 msgid "No AI answer for this search. See the results below."
 msgstr "Aucune réponse IA pour cette recherche. Consultez les résultats ci-dessous."
+
+msgid "page @number"
+msgstr "page @number"
+
+msgid "Source @number: @title"
+msgstr "Source @number : @title"
+
+msgid "AI searches"
+msgstr "Recherches IA"
+
+msgid "AI searches a month: @n"
+msgstr "Recherches IA par mois : @n"
+
+msgid "Added to the search page wrapper, separated by spaces, for styles in your theme. Example: container my-search"
+msgstr "Ajoutées au conteneur de la page de recherche, séparées par des espaces, pour les styles de votre thème. Exemple : container my-search"
+
+msgid "Button colour"
+msgstr "Couleur des boutons"
+
+msgid "Button text colour"
+msgstr "Couleur du texte des boutons"
+
+msgid "Chatbot conversations"
+msgstr "Conversations du chatbot"
+
+msgid "Chatbot conversations a month: @n"
+msgstr "Conversations du chatbot par mois : @n"
+
+msgid "Checked @date."
+msgstr "Vérifié le @date."
+
+msgid "Contact our sales team"
+msgstr "Contacter notre équipe commerciale"
+
+msgid "Contact our sales team to upgrade"
+msgstr "Contacter notre équipe commerciale pour changer de forfait"
+
+msgid "Content types kept out of search results while their files stay searchable"
+msgstr "Types de contenu exclus des résultats, leurs fichiers restant trouvables"
+
+msgid "Enterprise"
+msgstr "Enterprise"
+
+msgid "Extra CSS classes"
+msgstr "Classes CSS supplémentaires"
+
+msgid "Free"
+msgstr "Gratuit"
+
+msgid "Full width of the content area"
+msgstr "Toute la largeur de la zone de contenu"
+
+msgid "Hide @type pages from search results, keep their files searchable"
+msgstr "Masquer les pages @type des résultats, garder leurs fichiers trouvables"
+
+msgid "Hide from search results"
+msgstr "Masquer des résultats"
+
+msgid "Hide from search results: the pages of the content type are not shown in search results or chat answers, but their files are. Use it for pages that only hold a document. Tick Include files as well."
+msgstr "Masquer des résultats : les pages du type de contenu n'apparaissent ni dans les résultats ni dans les réponses du chatbot, mais leurs fichiers oui. Utile pour les pages qui ne contiennent qu'un document. Cochez aussi Inclure les fichiers."
+
+msgid "Hiding content types comes with the Starter, Pro and Enterprise plans."
+msgstr "Masquer des types de contenu est inclus dans les forfaits Starter, Pro et Enterprise."
+
+msgid "Included"
+msgstr "Inclus"
+
+msgid "Left"
+msgstr "Restant"
+
+msgid "Link colour"
+msgstr "Couleur des liens"
+
+msgid "Look of the search page"
+msgstr "Apparence de la page de recherche"
+
+msgid "More"
+msgstr "Plus"
+
+msgid "Normal (about 770 pixels, easy to read)"
+msgstr "Normale (environ 770 pixels, facile à lire)"
+
+msgid "Open the WahoSearch dashboard"
+msgstr "Ouvrir le tableau de bord WahoSearch"
+
+msgid "Pages and files"
+msgstr "Pages et fichiers"
+
+msgid "Pages and files in search: @n"
+msgstr "Pages et fichiers dans la recherche : @n"
+
+msgid "Plan"
+msgstr "Forfait"
+
+msgid "Pro"
+msgstr "Pro"
+
+msgid "Quota left"
+msgstr "Quota restant"
+
+msgid "Quota left. Searches and conversations start again after @date."
+msgstr "Quota restant. Les recherches et conversations repartent à zéro après le @date."
+
+msgid "Results per page: @n"
+msgstr "Résultats par page : @n"
+
+msgid "Search page hosted by WahoSearch, shown in a frame"
+msgstr "Page de recherche hébergée par WahoSearch, affichée dans un cadre"
+
+msgid "Search page inside your Drupal theme, with a More button that loads results without reloading the page"
+msgstr "Page de recherche dans votre thème Drupal, avec un bouton Plus qui charge les résultats sans recharger la page"
+
+msgid "Starter"
+msgstr "Starter"
+
+msgid "Text colour"
+msgstr "Couleur du texte"
+
+msgid "Unlimited"
+msgstr "Illimité"
+
+msgid "Use my own colours"
+msgstr "Utiliser mes propres couleurs"
+
+msgid "Use only letters, numbers, - and _ in class names, separated by spaces."
+msgstr "Utilisez seulement des lettres, des chiffres, - et _ dans les noms de classes, séparés par des espaces."
+
+msgid "Used"
+msgstr "Utilisé"
+
+msgid "Websites"
+msgstr "Sites web"
+
+msgid "Websites: @n"
+msgstr "Sites web : @n"
+
+msgid "When off, the page follows your theme and the colour chosen in the WahoSearch dashboard."
+msgstr "Désactivé, la page suit votre thème et la couleur choisie dans le tableau de bord WahoSearch."
+
+msgid "Wide (about 1150 pixels)"
+msgstr "Large (environ 1150 pixels)"
+
+msgid "Width"
+msgstr "Largeur"
+
+msgid "Word, Excel and PowerPoint files"
+msgstr "Fichiers Word, Excel et PowerPoint"
+
+msgid "Your plan: @plan"
+msgstr "Votre forfait : @plan"
+
+msgid "1 more result loaded."
+msgid_plural "@count more results loaded."
+msgstr[0] "1 autre résultat chargé."
+msgstr[1] "@count autres résultats chargés."

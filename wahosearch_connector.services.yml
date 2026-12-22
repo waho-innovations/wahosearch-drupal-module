@@ -9,7 +9,7 @@ services:
 
   wahosearch_connector.content_selection:
     class: Drupal\wahosearch_connector\Service\ContentSelection
-    arguments: ['@config.factory', '@entity_type.manager', '@entity_type.bundle.info', '@entity_field.manager', '@database', '@datetime.time', '@path.matcher', '@path_alias.manager']
+    arguments: ['@config.factory', '@entity_type.manager', '@entity_type.bundle.info', '@entity_field.manager', '@database', '@datetime.time', '@path.matcher', '@path_alias.manager', '@state']
 
   wahosearch_connector.normalizer:
     class: Drupal\wahosearch_connector\Service\ContentNormalizer

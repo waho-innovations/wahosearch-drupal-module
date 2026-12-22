@@ -145,3 +145,21 @@ function wahosearch_connector_update_10104(): void {
     $config->set('site_address', '')->save();
   }
 }
+
+/**
+ * Adds the width, extra classes and colours of the search page.
+ */
+function wahosearch_connector_update_10105(): void {
+  $config = \Drupal::configFactory()->getEditable('wahosearch_connector.settings');
+  $defaults = [
+    'search_width' => 'normal',
+    'search_class' => '',
+    'search_colors' => ['button' => '', 'button_text' => '', 'link' => '', 'text' => ''],
+  ];
+  foreach ($defaults as $key => $value) {
+    if ($config->get($key) === NULL) {
+      $config->set($key, $value);
+    }
+  }
+  $config->save();
+}

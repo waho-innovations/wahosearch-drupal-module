@@ -16,4 +16,11 @@ search_mode: drupal
 search_filters: true
 search_suggestions: true
 chatbot: false
+search_width: normal
+search_class: ''
+search_colors:
+  button: ''
+  button_text: ''
+  link: ''
+  text: ''
 bundles: {}

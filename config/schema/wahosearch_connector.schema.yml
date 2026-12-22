@@ -56,6 +56,28 @@ wahosearch_connector.settings:
     chatbot:
       type: boolean
       label: 'Show the chatbot on public pages'
+    search_width:
+      type: string
+      label: 'Width of the search page: normal, wide or full'
+    search_class:
+      type: string
+      label: 'Extra CSS classes of the search page'
+    search_colors:
+      type: mapping
+      label: 'Colours of the search page, empty to follow the theme'
+      mapping:
+        button:
+          type: string
+          label: 'Button colour'
+        button_text:
+          type: string
+          label: 'Button text colour'
+        link:
+          type: string
+          label: 'Link colour'
+        text:
+          type: string
+          label: 'Text colour'
     bundles:
       type: sequence
       label: 'Indexed content types'
@@ -72,6 +94,9 @@ wahosearch_connector.settings:
           include_pdfs:
             type: boolean
             label: 'Index PDF files attached to this content'
+          hide:
+            type: boolean
+            label: 'Keep the pages out of search results; their files stay searchable'
           fields:
             type: sequence
             label: 'Mapped fields'

@@ -32,6 +32,14 @@ search_suggest:
     - core/drupal.debounce
     - core/once
 
+search_more:
+  js:
+    js/search-more.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/once
+
 search_answer:
   js:
     js/search-answer.js: {}

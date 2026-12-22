@@ -43,6 +43,19 @@ class SyncManager implements DestructableInterface {
   public const PLAN_CHECK_INTERVAL = 86400;
 
   /**
+   * Seconds the quota shown on the settings page may be old.
+   */
+  public const PLAN_BOX_INTERVAL = 600;
+
+  /**
+   * Returns what is known about the plan, or NULL before the first check.
+   */
+  public function getPlan(): ?array {
+    $plan = $this->state->get(self::STATE_PLAN);
+    return is_array($plan) && ($plan['plan'] ?? '') !== '' ? $plan : NULL;
+  }
+
+  /**
    * Seconds spent sending changes at the end of an editor's request.
    */
   protected const IMMEDIATE_SECONDS = 5;
@@ -238,17 +251,61 @@ class SyncManager implements DestructableInterface {
         'plan' => is_string($response['plan'] ?? NULL) ? $response['plan'] : '',
         'search_page' => $response['search_page'],
         'time' => $now,
-      ]);
+      ] + self::planDetails($response));
     }
     return $response;
   }
 
   /**
+   * Picks what the plan box on the settings page shows from a ping answer.
+   *
+   * @return array
+   *   Keys usage (searches, conversations, documents and websites, each with
+   *   used and limit, a NULL limit meaning unlimited), period_end, results,
+   *   office_files, dashboard_url and upgrade_url. Missing or odd values are
+   *   left out, so older platforms still work.
+   */
+  public static function planDetails(array $response): array {
+    $details = [];
+    $usage = [];
+    foreach (['searches', 'conversations', 'documents', 'websites'] as $key) {
+      $row = $response['usage'][$key] ?? NULL;
+      if (is_array($row) && is_int($row['used'] ?? NULL) && (is_int($row['limit'] ?? NULL) || ($row['limit'] ?? NULL) === NULL)) {
+        $usage[$key] = ['used' => $row['used'], 'limit' => $row['limit'] ?? NULL];
+      }
+    }
+    if ($usage) {
+      $details['usage'] = $usage;
+    }
+    if (is_string($response['period_end'] ?? NULL) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $response['period_end'])) {
+      $details['period_end'] = $response['period_end'];
+    }
+    if (is_int($response['results'] ?? NULL)) {
+      $details['results'] = $response['results'];
+    }
+    if (is_bool($response['office_files'] ?? NULL)) {
+      $details['office_files'] = $response['office_files'];
+    }
+    foreach (['dashboard_url', 'upgrade_url'] as $key) {
+      if (is_string($response[$key] ?? NULL) && preg_match('#^https?://#i', $response[$key])) {
+        $details[$key] = $response[$key];
+      }
+    }
+    return $details;
+  }
+
+  /**
    * Checks the plan again once a day, so a plan change reaches the site.
    */
-  public function refreshPlanIfDue(): void {
+  public function refreshPlanIfDue(int $interval = self::PLAN_CHECK_INTERVAL): void {
     $plan = $this->state->get(self::STATE_PLAN);
-    if (!$this->apiClient->isConfigured() || (is_array($plan) && $this->time->getCurrentTime() - (int) ($plan['time'] ?? 0) < self::PLAN_CHECK_INTERVAL)) {
+    if (!$this->apiClient->isConfigured() || (is_array($plan) && $this->time->getCurrentTime() - (int) ($plan['time'] ?? 0) < $interval)) {
+      return;
+    }
+    // After a failed check, wait as long before trying again, so a platform
+    // that is down does not slow every page that asks.
+    $connection = $this->state->get(self::STATE_CONNECTION);
+    if (is_array($connection) && empty($connection['ok']) && $this->time->getCurrentTime() - (int) ($connection['time'] ?? 0) < $interval) {
       return;
     }
     try {
