@@ -23,6 +23,14 @@ final class SearchDisplayForm extends ConfigFormBase {
   public const PAGE_PATH = '/site-search';
 
   /**
+   * Ready colours offered in the colour pickers.
+   */
+  private const SWATCHES = [
+    '#15803d', '#16a34a', '#0f766e', '#0e5a6e', '#1d4ed8', '#2563eb', '#4338ca', '#7e22ce',
+    '#be185d', '#b91c1c', '#c2410c', '#a16207', '#1f2937', '#4b5563', '#000000', '#ffffff',
+  ];
+
+  /**
    * Storage of URL aliases.
    */
   private EntityStorageInterface $aliasStorage;
@@ -183,11 +191,26 @@ final class SearchDisplayForm extends ConfigFormBase {
       '#tree' => TRUE,
       '#states' => ['visible' => [':input[name="own_colors"]' => ['checked' => TRUE]]],
     ];
+    // Ready colours shown in the picker; any other colour can still be chosen.
+    $form['look']['colors']['swatches'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'datalist',
+      '#attributes' => ['id' => 'wahosearch-swatches'],
+    ];
+    foreach (self::SWATCHES as $swatch) {
+      $form['look']['colors']['swatches'][] = [
+        '#type' => 'html_tag',
+        '#tag' => 'option',
+        '#attributes' => ['value' => $swatch],
+      ];
+    }
     foreach ($labels as $key => $label) {
       $form['look']['colors'][$key] = [
         '#type' => 'color',
         '#title' => $label,
+        '#description' => $this->t('Click the box to pick a ready colour or any other colour.'),
         '#default_value' => $own[$key] ?? $fallback[$key],
+        '#attributes' => ['list' => 'wahosearch-swatches'],
       ];
     }
     $form['chatbot'] = [
