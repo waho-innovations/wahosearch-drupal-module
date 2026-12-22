@@ -104,6 +104,21 @@ class WidgetEmbed {
   }
 
   /**
+   * Returns a public widget address of this website on the platform.
+   *
+   * For example https://app.example.ca/widget/site_x/chat. Empty when the
+   * connection is not configured.
+   */
+  public function widgetUrl(string $path, array $parameters = []): string {
+    $config = $this->configFactory->get('wahosearch_connector.settings');
+    if (!$this->isReady()) {
+      return '';
+    }
+    $url = rtrim((string) $config->get('endpoint'), '/') . '/widget/' . rawurlencode((string) $config->get('site_id')) . '/' . $path;
+    return $parameters ? $url . '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986) : $url;
+  }
+
+  /**
    * Whether the chatbot should load on public pages.
    */
   public function isChatbotEnabled(): bool {
@@ -147,16 +162,23 @@ class WidgetEmbed {
 
   /**
    * Builds a plain search form, which also works without JavaScript.
+   *
+   * @param string $query
+   *   The words already searched.
+   * @param string|null $view
+   *   On the search page, its view: "ai" or "search". NULL for the block.
    */
-  public function searchForm(string $query): array {
+  public function searchForm(string $query, ?string $view = NULL): array {
     $suggest = $this->isSuggestionsEnabled();
     $build = [
       '#type' => 'inline_template',
-      '#template' => '<form role="search" method="get" action="{{ action }}" class="wahosearch-box" data-wahosearch-widget="box"{% if suggest_url %} data-wahosearch-suggest="{{ suggest_url }}"{% endif %}><label for="{{ id }}">{{ label }}</label> <div class="wahosearch-box__field"><input type="search" id="{{ id }}" name="q" value="{{ query }}" maxlength="200" autocomplete="off"></div> <button type="submit">{{ button }}</button></form>',
+      '#template' => '<form role="search" method="get" action="{{ action }}" class="wahosearch-box{% if view %} wahosearch-box--page{% endif %}" data-wahosearch-widget="box"{% if suggest_url %} data-wahosearch-suggest="{{ suggest_url }}"{% endif %}><label for="{{ id }}">{% if view == \'ai\' %}<svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z"/><path fill="currentColor" d="M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>{% endif %}{{ label }}</label> <div class="wahosearch-box__field"><input type="search" id="{{ id }}" name="q" value="{{ query }}" maxlength="200" autocomplete="off"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}></div> <button type="submit">{{ button }}</button>{% if view == \'search\' %}<input type="hidden" name="view" value="search">{% endif %}</form>',
       '#context' => [
         'action' => Url::fromRoute('wahosearch_connector.search_page')->toString(),
         'id' => Html::getUniqueId('wahosearch-query'),
-        'label' => $this->t('Search this site'),
+        'label' => $view === 'ai' ? $this->t('AI-powered search') : $this->t('Search this site'),
+        'placeholder' => $view === 'ai' ? $this->t('Ask a question or search for a topic') : NULL,
+        'view' => $view,
         'query' => $query,
         'button' => $this->t('Search'),
         // The address has the language prefix, so suggestions come in the

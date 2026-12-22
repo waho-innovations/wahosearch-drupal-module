@@ -11,6 +11,13 @@
  * - query: the question, already trimmed. Empty when nothing was searched.
  * - langcode: the language of the page, which is also the language of every
  *   result.
+ * - site_name: the name of this website.
+ * - view: "ai" for AI answers (a written answer above the results) or
+ *   "search" for the results only.
+ * - ai_url, search_url: the same search in the other view.
+ * - answer_url: where the written answer is asked for, or empty when there is
+ *   none to ask for. The page script fills the answer box from it.
+ * - config_url: where the "Try asking" questions come from, or empty.
  * - results: the results, each rendered with wahosearch-search-result.html.twig.
  * - error: a message for the visitor when the search failed, or empty.
  * - notice: when smart search could not answer and the results come from a
@@ -24,8 +31,43 @@
  *   attributes on the result list so clicks are counted.
  */
 #}
-<div class="wahosearch-search" lang="{{ langcode }}">
-  {{ form }}
+{% set sparkle %}<svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z"/><path fill="currentColor" d="M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>{% endset %}
+<div class="wahosearch-search wahosearch-search--{{ view }}" lang="{{ langcode }}" data-wahosearch-page data-wahosearch-lang="{{ langcode }}"{% if config_url %} data-wahosearch-config="{{ config_url }}"{% endif %}>
+  <header class="wahosearch-search__hero">
+    <h2 class="wahosearch-search__title">{{ 'Search @site'|t({'@site': site_name}) }}</h2>
+    <p class="wahosearch-search__intro">{{ 'Find information, policies and guidance, or ask a question in your own words.'|t }}</p>
+
+    <nav class="wahosearch-search__views" aria-label="{{ 'Type of search'|t }}">
+      <a href="{{ ai_url }}" class="wahosearch-search__view{{ view == 'ai' ? ' is-active' }}"{% if view == 'ai' %} aria-current="page"{% endif %}>{{ sparkle }}{{ 'AI answers'|t }}</a>
+      <a href="{{ search_url }}" class="wahosearch-search__view{{ view == 'search' ? ' is-active' }}"{% if view == 'search' %} aria-current="page"{% endif %}><svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{{ 'Traditional search'|t }}</a>
+    </nav>
+
+    {{ form }}
+
+    {% if view == 'ai' %}
+      <p class="wahosearch-search__note"><svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{{ 'AI answers are based on @site website content and include source references.'|t({'@site': site_name}) }}</p>
+    {% endif %}
+
+    {% if not query %}
+      <section class="wahosearch-search__questions" data-wahosearch-questions hidden>
+        <h3 class="wahosearch-search__questions-title"><span>{{ 'Try asking'|t }}</span></h3>
+        <ul></ul>
+      </section>
+    {% endif %}
+  </header>
+
+  {% if answer_url and query %}
+    <section class="wahosearch-answer" data-wahosearch-answer="{{ answer_url }}" data-wahosearch-question="{{ query }}" aria-labelledby="wahosearch-answer-title" hidden>
+      <h3 class="wahosearch-answer__title" id="wahosearch-answer-title">{{ sparkle }}{{ 'AI answer'|t }}</h3>
+      <p class="wahosearch-answer__status" role="status"></p>
+      <div class="wahosearch-answer__text" aria-live="polite"></div>
+      <div class="wahosearch-answer__sources" hidden>
+        <h4>{{ 'Sources'|t }}</h4>
+        <ol></ol>
+      </div>
+      <p class="wahosearch-answer__hint">{{ 'AI answers can be wrong. Check important details on the linked page.'|t }}</p>
+    </section>
+  {% endif %}
 
   {{ filters }}
 
@@ -64,4 +106,6 @@
       {% endif %}
     </nav>
   {% endif %}
+
+  <p class="wahosearch-search__powered">{{ sparkle }}{{ 'Powered by'|t }} <strong>WahoSearch</strong></p>
 </div>

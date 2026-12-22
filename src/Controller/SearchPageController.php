@@ -43,6 +43,11 @@ final class SearchPageController extends ControllerBase {
    */
   private const CLICKS_PER_MINUTE = 60;
 
+  /**
+   * The view of this request: "ai" (answer above the results) or "search".
+   */
+  private string $view = 'ai';
+
   public function __construct(
     private readonly WidgetEmbed $embed,
     private readonly SiteSearch $search,
@@ -76,6 +81,7 @@ final class SearchPageController extends ControllerBase {
     $query = SiteSearch::cleanQuery(is_string($raw) ? $raw : '');
     $page = $input['page'] ?? '1';
     $page = is_string($page) && ctype_digit($page) ? (int) $page : 1;
+    $this->view = ($input['view'] ?? NULL) === 'search' ? 'search' : 'ai';
 
     if ($this->embed->isHostedMode()) {
       return $this->hostedPage($query);
@@ -84,12 +90,23 @@ final class SearchPageController extends ControllerBase {
     // Every search is counted and filtered for the visitor, so the page is
     // never served from a cache.
     $this->pageCacheKillSwitch->trigger();
+    $langcode = $this->search->language();
+    $language = in_array($langcode, SiteSearch::LANGUAGES, TRUE) ? $langcode : 'en';
     $build = [
       '#theme' => 'wahosearch_search_page',
-      '#form' => $this->embed->searchForm($query),
+      '#form' => $this->embed->searchForm($query, $this->view),
       '#query' => $query,
-      '#langcode' => $this->search->language(),
-      '#attached' => ['library' => ['wahosearch_connector/search_page']],
+      '#langcode' => $langcode,
+      '#site_name' => (string) $this->config('system.site')->get('name'),
+      '#view' => $this->view,
+      '#ai_url' => $this->viewUrl($query, 'ai'),
+      '#search_url' => $this->viewUrl($query, 'search'),
+      // The written answer and the "Try asking" questions come from the
+      // platform's public widget addresses, like the chatbot: public content
+      // only, and only for this website's address.
+      '#config_url' => $this->embed->widgetUrl('config', ['lang' => $language]),
+      '#answer_url' => $this->view === 'ai' && $query !== '' ? $this->embed->widgetUrl('chat') : NULL,
+      '#attached' => ['library' => ['wahosearch_connector/search_page', 'wahosearch_connector/search_answer']],
       '#cache' => ['max-age' => 0],
     ];
     if ($query === '') {
@@ -128,6 +145,7 @@ final class SearchPageController extends ControllerBase {
         '#theme' => 'wahosearch_search_filters',
         '#action' => Url::fromRoute('wahosearch_connector.search_page')->toString(),
         '#query' => $query,
+        '#view' => $this->view,
         '#values' => $filters,
         '#facets' => $this->filterOptions($outcome['facets'] ?? NULL, $filters),
         '#clear_url' => $active ? $this->pageUrl($query, 1, []) : NULL,
@@ -284,10 +302,21 @@ final class SearchPageController extends ControllerBase {
   }
 
   /**
+   * Returns the address of the same question in a view.
+   */
+  private function viewUrl(string $query, string $view): string {
+    $parameters = array_filter(['q' => $query, 'view' => $view === 'search' ? 'search' : NULL], fn ($value) => $value !== NULL && $value !== '');
+    return Url::fromRoute('wahosearch_connector.search_page', [], ['query' => $parameters])->toString();
+  }
+
+  /**
    * Returns the address of another page of the same search.
    */
   private function pageUrl(string $query, int $page, array $filters, ?string $clickRef = NULL): string {
     $options = ['query' => ['q' => $query] + SiteSearch::filterQuery($filters)];
+    if ($this->view === 'search') {
+      $options['query']['view'] = 'search';
+    }
     if ($page > 1) {
       $options['query']['page'] = $page;
     }
