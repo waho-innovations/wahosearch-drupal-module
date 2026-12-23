@@ -7,8 +7,23 @@
  * the others, and the link moves on to the page after, or goes away.
  */
 ((Drupal, once) => {
+  // Shows "Loading…" with a spinner on the button, or puts the label back.
+  function busy(link, on) {
+    const label = link.firstChild;
+    if (on) {
+      link.dataset.wahosearchLabel = label.textContent;
+      label.textContent = Drupal.t('Loading…');
+      link.setAttribute('aria-busy', 'true');
+      Drupal.announce(Drupal.t('Loading more results.'));
+    }
+    else {
+      label.textContent = link.dataset.wahosearchLabel || label.textContent;
+      link.removeAttribute('aria-busy');
+    }
+  }
+
   function loadMore(link, list) {
-    link.setAttribute('aria-busy', 'true');
+    busy(link, true);
     return fetch(link.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
       .then((response) => {
         if (!response.ok) {
@@ -33,7 +48,7 @@
         const nextLink = next.querySelector('[data-wahosearch-more]');
         if (nextLink) {
           link.href = nextLink.getAttribute('href');
-          link.removeAttribute('aria-busy');
+          busy(link, false);
         }
         else {
           link.remove();
