@@ -44,6 +44,8 @@ Go to Configuration > Search and metadata > WahoSearch Connector.
    the pages stay out of search results and chat answers, their files stay
    searchable. Tick Include files too. The pages already indexed are removed
    on the next sync of that content type.
+   Their files then have no "Attached to" link in the results, since the page
+   only holds the file.
 3. Choose the fields for each content type and their names in the index.
    Paragraphs fields are offered too: the text of their paragraphs, also
    nested ones, is sent as page content in the language of each translation.
@@ -228,6 +230,8 @@ How the search page works:
 - In the written answer, each source number such as **2** is a link to that
   source, and the Sources list under the answer shows the same numbers. A PDF
   source opens at its page, and the list says which page.
+- Word, Excel and PowerPoint results say **Download**: browsers download those
+  files instead of showing them. PDFs open in the browser.
 - Words of the question are marked in the passage under each title, ignoring
   capitals and accents ("etude" marks "Études").
 - Filters: the content types and topics offered are the ones in your own

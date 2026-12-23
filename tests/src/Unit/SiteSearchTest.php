@@ -148,7 +148,8 @@ class SiteSearchTest extends UnitTestCase {
       'content_type' => 'Document',
       'tags' => ['Mice'],
       'extension' => 'pdf',
-      'parent' => ['title' => 'Guidelines', 'url' => 'https://www.example.ca/guidelines'],
+      'download' => FALSE,
+      'parent' => ['id' => 'node:4:en', 'title' => 'Guidelines', 'url' => 'https://www.example.ca/guidelines'],
       'position' => 1,
     ], $outcome['results'][0]);
     $this->assertSame(3, $outcome['results'][1]['position'], 'Positions are those the platform sent, also around a skipped result.');

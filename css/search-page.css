@@ -142,6 +142,18 @@
   vertical-align: middle;
 }
 
+/* Word, Excel and PowerPoint files are downloaded, not shown. */
+.wahosearch-result__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-inline-start: 0.375rem;
+  color: var(--wahosearch-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
 .wahosearch-result__section,
 .wahosearch-result__meta {
   font-size: 0.875rem;
@@ -190,9 +202,35 @@
   color: var(--wahosearch-button-text, #fff);
 }
 
+/* While the next results load: a spinner in place of the arrow. */
 .wahosearch-search__more[aria-busy="true"] {
-  opacity: 0.6;
   pointer-events: none;
+}
+
+.wahosearch-search__more[aria-busy="true"] .wahosearch-icon {
+  display: none;
+}
+
+.wahosearch-search__more[aria-busy="true"]::after {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: wahosearch-spin 0.7s linear infinite;
+}
+
+@keyframes wahosearch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wahosearch-search__more[aria-busy="true"]::after {
+    animation-duration: 2s;
+  }
 }
 
 .wahosearch-suggestions {

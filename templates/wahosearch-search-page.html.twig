@@ -39,8 +39,9 @@
  * on the result list.
  */
 #}
-{% set wrapper_classes = ['wahosearch-search', 'wahosearch-search--' ~ view, 'wahosearch-search--width-' ~ width]|merge(classes) %}
-{% set style %}{% for name, value in colors %}--wahosearch-{{ name|replace({'_': '-'}) }}: {{ value }};{% endfor %}{% if colors.text %} color: {{ colors.text }};{% endif %}{% endset %}
+{# The defaults keep the page working until the cache is cleared after an update. #}
+{% set wrapper_classes = ['wahosearch-search', 'wahosearch-search--' ~ view, 'wahosearch-search--width-' ~ (width|default('normal'))]|merge(classes|default([])) %}
+{% set style %}{% for name, value in colors|default([]) %}--wahosearch-{{ name|replace({'_': '-'}) }}: {{ value }};{% endfor %}{% if colors.text %} color: {{ colors.text }};{% endif %}{% endset %}
 {% set sparkle %}<svg class="wahosearch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z"/><path fill="currentColor" d="M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>{% endset %}
 <div class="{{ wrapper_classes|join(' ') }}"{% if colors %} style="{{ style|trim }}"{% endif %} lang="{{ langcode }}" data-wahosearch-page data-wahosearch-lang="{{ langcode }}"{% if config_url %} data-wahosearch-config="{{ config_url }}"{% endif %}>
   <header class="wahosearch-search__hero">
