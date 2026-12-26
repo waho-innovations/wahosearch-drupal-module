@@ -865,3 +865,9 @@ msgstr "Chargement…"
 
 msgid "Loading more results."
 msgstr "Chargement d'autres résultats."
+
+msgid "Searching…"
+msgstr "Recherche en cours…"
+
+msgid "Download @title"
+msgstr "Télécharger @title"

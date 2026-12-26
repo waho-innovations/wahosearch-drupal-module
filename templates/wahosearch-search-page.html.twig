@@ -36,7 +36,9 @@
  *
  * The "More" link loads the next results into the list without reloading the
  * page (js/search-more.js). Keep the data-wahosearch-more attributes on it and
- * on the result list.
+ * on the result list. A new search, the filters and the other links of this
+ * page also load in place (js/search-ajax.js): keep data-wahosearch-page on the
+ * outer element and the wahosearch-search__status element.
  */
 #}
 {# The defaults keep the page working until the cache is cleared after an update. #}

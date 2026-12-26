@@ -450,6 +450,9 @@ class SearchPageTest extends BrowserTestBase {
     $this->assertStringContainsString('page=2', $more->getAttribute('href'));
     $session->elementExists('css', 'ol[data-wahosearch-more-list]');
     $session->responseContains('search-more.js');
+    // New searches load in place.
+    $session->responseContains('search-ajax.js');
+    $session->elementExists('css', '[data-wahosearch-page] .wahosearch-search__status');
 
     $this->drupalLogin($this->drupalCreateUser(['administer wahosearch connector', 'access content']));
     $this->drupalGet('/admin/config/search/wahosearch-connector/search-display');
@@ -528,6 +531,14 @@ class SearchPageTest extends BrowserTestBase {
     $this->assertCount(2, $items);
     $this->assertStringContainsString('Download', $items[0]->getText());
     $this->assertStringNotContainsString('Download', $items[1]->getText());
+    // The Download button downloads the file and is counted like the title.
+    $download = $items[0]->find('css', 'a.wahosearch-result__download');
+    $this->assertNotNull($download);
+    $this->assertSame('https://www.example.ca/files/stats.xlsx', $download->getAttribute('href'));
+    $this->assertTrue($download->hasAttribute('download'));
+    $this->assertSame('1', $download->getAttribute('data-wahosearch-position'));
+    $this->assertSame('Download Statistics 2023', $download->getAttribute('aria-label'));
+    $this->assertNull($items[1]->find('css', 'a.wahosearch-result__download'));
 
     // On the Free plan nothing is hidden, so the page link stays.
     \Drupal::state()->set(SyncManager::STATE_PLAN, ['plan' => 'free', 'search_page' => 'drupal', 'time' => time()]);
