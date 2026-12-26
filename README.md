@@ -227,11 +227,18 @@ How the search page works:
   others without reloading the page, announces how many were added to screen
   readers and moves the focus to the first new result. Without JavaScript it is
   a normal link to the next page.
+- A new search loads in place too: the search box, Apply and Clear filters,
+  the AI answers / Traditional search switch, Try asking and Previous show
+  **Searching…** with a spinner and swap in the new results without reloading
+  the page. The address bar shows the search, so Back, Forward, bookmarks and
+  shared links work as before. If anything goes wrong, or without JavaScript,
+  the page simply loads the normal way.
 - In the written answer, each source number such as **2** is a link to that
   source, and the Sources list under the answer shows the same numbers. A PDF
   source opens at its page, and the list says which page.
-- Word, Excel and PowerPoint results say **Download**: browsers download those
-  files instead of showing them. PDFs open in the browser.
+- Word, Excel and PowerPoint results have a **Download** button next to the
+  title: browsers download those files instead of showing them. PDFs open in
+  the browser.
 - Words of the question are marked in the passage under each title, ignoring
   capitals and accents ("etude" marks "Études").
 - Filters: the content types and topics offered are the ones in your own
@@ -257,7 +264,9 @@ The page uses three Twig templates from the module's `templates` folder:
 
 - `wahosearch-search-page.html.twig`: the box, the messages, the result list
   and the More button. Keep `data-wahosearch-more-list` on the result list and
-  `data-wahosearch-more` on the More link, or More reloads the page.
+  `data-wahosearch-more` on the More link, or More reloads the page. Keep
+  `data-wahosearch-page` on the outer element and the
+  `wahosearch-search__status` element so new searches load in place.
 - `wahosearch-search-filters.html.twig`: the filter and sort bar.
 - `wahosearch-search-result.html.twig`: one result (title, file type, section,
   passage with the matching words marked, content type, and for files the page

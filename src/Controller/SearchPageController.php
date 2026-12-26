@@ -114,6 +114,7 @@ final class SearchPageController extends ControllerBase {
           'wahosearch_connector/search_page',
           'wahosearch_connector/search_answer',
           'wahosearch_connector/search_more',
+          'wahosearch_connector/search_ajax',
         ],
       ],
       '#cache' => ['max-age' => 0],

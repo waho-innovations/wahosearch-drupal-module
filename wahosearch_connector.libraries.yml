@@ -40,6 +40,15 @@ search_more:
     - core/drupal.announce
     - core/once
 
+search_ajax:
+  js:
+    js/search-ajax.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/drupal.announce
+    - core/once
+
 search_answer:
   js:
     js/search-answer.js: {}
